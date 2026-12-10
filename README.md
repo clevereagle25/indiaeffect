@@ -1,0 +1,60 @@
+# Indiaeffect
+
+An automated India economic data pipeline and Streamlit dashboard, built as a
+Data Analyst / Data Engineer portfolio project.
+
+MVP indicators: **CPI inflation, GDP growth, repo rate, USD/INR**.
+
+## Local setup
+
+Requires Python 3.11+ and PostgreSQL for future ingestion work.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+cp .env.example .env
+# Edit .env with your own local database credentials.
+python -m pytest -q
+python -m streamlit run src/indiaeffect/dashboard.py
+```
+
+Never commit `.env` or real credentials. `load_settings()` reads `.env` relative
+to the working directory; exported environment variables take precedence.
+Run commands from the project root. The dashboard shell needs no database.
+
+## Structure
+
+- `src/indiaeffect/`: installable package; configuration, logging, database helpers,
+  and dashboard entry point.
+- `tests/`: offline checks and isolated live PostgreSQL integration tests.
+- `sql/`: PostgreSQL bootstrap schema and analytical-view conventions.
+- `.github/workflows/ci.yml`: automated tests on pushes and pull requests.
+
+## Milestones
+
+1. Foundation: package, virtual environment, dependencies, configuration, logging,
+   database helpers, dashboard shell, tests, and CI.
+2. Source verification and PostgreSQL schema: source contracts/caveats, normalized
+   series and observations, run logging, transactional setup, and live tests.
+3. Implement indicator ingestion with validation, idempotent loading, and tests;
+   then analytical SQL views, scheduled ingestion, and populated dashboard charts.
+
+## Source verification and database setup
+
+See [verified source requests and caveats](docs/data_sources.md) and the
+[PostgreSQL model and upsert contract](sql/README.md).
+After configuring `.env`, apply the schema idempotently:
+
+```sh
+.venv/bin/python scripts/apply_schema.py
+```
+
+The database must already exist. The command verifies live connectivity and
+applies DDL atomically; a failure returns a nonzero exit code. Integration tests
+require an explicitly exported `TEST_DATABASE_URL`; CI provides PostgreSQL 16.
+
+No economic observations have been loaded. Before each ingestion implementation, record the
+official documentation URL, access method, actual response fields, units,
+frequency, and revision policy. CI currently runs tests only; scheduled data
+refreshes will be added after ingestion and database access are configured.
