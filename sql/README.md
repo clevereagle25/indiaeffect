@@ -8,7 +8,8 @@ It does not migrate an incompatible pre-existing schema. Run from the repository
 # Equivalent: .venv/bin/python -m indiaeffect.schema
 ```
 
-The script reads the repository-root `.env` by default; exported variables take
+The default script applies `01_schema.sql` and numbered migrations, including
+`02_pipeline_logging.sql`, in one transaction. The script reads the repository-root `.env` by default; exported variables take
 precedence. `--env-file` and `--schema-file` accept explicit paths. The configured
 PostgreSQL database must already exist; the script does not provision databases
 or roles. Use `postgresql+psycopg://...` with DDL permissions. Connectivity is
@@ -31,9 +32,8 @@ verified on the same connection used for a single atomic schema transaction.
   Failed runs require an error message. Never store credentials in error messages.
 
 `last_updated_at` means **local insert/update time**, not provider release time.
-Triggers refresh it on updates, including `ON CONFLICT DO UPDATE`. Thus reruns
-preserve one observation but may refresh its update timestamp. Ingestion should
-skip unchanged updates if it needs timestamps to reflect value changes only.
+Triggers refresh it on updates. The ingestion upsert skips unchanged values,
+so unchanged reruns preserve both observation counts and update timestamps.
 
 Canonical period dates are the day, month start, or calendar-quarter start.
 For Indian FY 2012–13, Q1 maps to 2012-04-01 and Q4 to 2013-01-01. YoY growth
@@ -69,3 +69,7 @@ Integration tests create a uniquely named schema in a transaction, set a local
 search path, and roll back schema/data changes. They never load synthetic rows
 into the application tables. TEST_DATABASE_URL is explicit; tests do not silently
 use production DATABASE_URL. CI supplies a disposable PostgreSQL 16 service.
+
+The additive `02_pipeline_logging.sql` migration adds validated `rows_processed`,
+JSON `warnings`, and generated `duration_seconds` to existing run logs. See
+`docs/pipeline.md` for transaction and status semantics.

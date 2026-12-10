@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     status TEXT NOT NULL DEFAULT 'running'
         CHECK (status IN ('running', 'success', 'failed')),
     error_message TEXT,
+    rows_processed BIGINT NOT NULL DEFAULT 0 CHECK (rows_processed >= 0),
+    warnings JSONB NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(warnings) = 'array'),
+    duration_seconds NUMERIC GENERATED ALWAYS AS
+        (EXTRACT(EPOCH FROM (finished_at - started_at))) STORED,
     CHECK (finished_at IS NULL OR finished_at >= started_at),
     CHECK (
         (status = 'running' AND finished_at IS NULL AND error_message IS NULL)

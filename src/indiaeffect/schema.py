@@ -33,11 +33,16 @@ def execute_schema(connection: Connection, sql: str) -> None:
 
 def apply_schema(engine: Engine, schema_path: Path = DEFAULT_SCHEMA_PATH) -> None:
     """Verify live connectivity and apply all DDL atomically, or roll it back."""
-    sql = schema_path.read_text(encoding="utf-8")
+    paths = [schema_path]
+    if schema_path == DEFAULT_SCHEMA_PATH:
+        paths += sorted(schema_path.parent.glob("[0-9][0-9]_*.sql"))
+        paths = list(dict.fromkeys(paths))
+    scripts = [path.read_text(encoding="utf-8") for path in paths]
     with engine.begin() as connection:
         if connection.execute(text("SELECT :probe"), {"probe": 1}).scalar_one() != 1:
             raise RuntimeError("Database connectivity probe failed.")
-        execute_schema(connection, sql)
+        for sql in scripts:
+            execute_schema(connection, sql)
         # Verify expected objects are queryable before committing the transaction.
         for table in ("indicators", "indicator_observations", "pipeline_runs"):
             connection.exec_driver_sql(f"SELECT 1 FROM {table} LIMIT 0")

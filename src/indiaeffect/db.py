@@ -1,7 +1,7 @@
 """Database connection helpers. Engines connect lazily."""
 import logging
 
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -13,7 +13,13 @@ logger = logging.getLogger(__name__)
 def build_engine(settings: Settings) -> Engine:
     url = make_url(settings.database_url)
     connect_args = {"connect_timeout": 10} if url.drivername == "postgresql+psycopg" else {}
-    return create_engine(url, pool_pre_ping=True, connect_args=connect_args)
+    engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
+    if url.drivername == "postgresql+psycopg":
+        @event.listens_for(engine, "begin")
+        def set_schema(connection: Connection) -> None:
+            # Scope every transaction explicitly; pooler sessions may be reused.
+            connection.exec_driver_sql("SET LOCAL search_path TO public")
+    return engine
 
 
 def check_connection(engine: Engine) -> bool:

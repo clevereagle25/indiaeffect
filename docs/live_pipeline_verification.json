@@ -1,0 +1,218 @@
+{
+  "verified_at": "2026-12-11T00:22:38.867888+05:30",
+  "passes": [
+    {
+      "total_observations": 8057,
+      "values_sha256": "685fe1da18a3d70e9ad27296a49378a69abb95b9bca8e31ab760816ca6fdba38",
+      "timestamps_sha256": "8994239bf279e3dc58f150227422a7cc7d66029fd945603c356517321526b297",
+      "duplicate_keys": 0,
+      "series": [
+        {
+          "code": "cpi_inflation_yoy_base_2012_back",
+          "observations": 17,
+          "first_period": "2012-01-01",
+          "last_period": "2013-05-01"
+        },
+        {
+          "code": "cpi_inflation_yoy_base_2012_current",
+          "observations": 142,
+          "first_period": "2014-01-01",
+          "last_period": "2025-12-01"
+        },
+        {
+          "code": "cpi_inflation_yoy_base_2024_current",
+          "observations": 10,
+          "first_period": "2026-01-01",
+          "last_period": "2026-10-01"
+        },
+        {
+          "code": "gdp_growth_yoy_fred",
+          "observations": 58,
+          "first_period": "2012-01-01",
+          "last_period": "2026-04-01"
+        },
+        {
+          "code": "gdp_growth_yoy_mospi_base_2011_12",
+          "observations": 54,
+          "first_period": "2012-04-01",
+          "last_period": "2025-07-01"
+        },
+        {
+          "code": "gdp_growth_yoy_mospi_base_2022_23",
+          "observations": 14,
+          "first_period": "2023-04-01",
+          "last_period": "2026-07-01"
+        },
+        {
+          "code": "rbi_repo_rate",
+          "observations": 4030,
+          "first_period": "2012-01-02",
+          "last_period": "2026-10-19"
+        },
+        {
+          "code": "usd_inr",
+          "observations": 3732,
+          "first_period": "2012-01-03",
+          "last_period": "2026-12-04"
+        }
+      ],
+      "runs": [
+        {
+          "run_id": 2,
+          "dataset": "cpi",
+          "status": "success",
+          "rows_processed": 169,
+          "rows_loaded": 169,
+          "duration_seconds": "1.468158",
+          "warnings": [
+            "CPI published inflation unavailable June-December 2013 in the verified API; back/current segments are separate and not interpolated.",
+            "cpi_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 3,
+          "dataset": "gdp",
+          "status": "success",
+          "rows_processed": 126,
+          "rows_loaded": 126,
+          "duration_seconds": "1.340015",
+          "warnings": [
+            "gdp_growth_yoy_mospi_base_2011_12: stale, latest 2025-07-01, age 528 days exceeds 200",
+            "gdp_growth_yoy_fred: stale, latest 2026-04-01, age 254 days exceeds 200"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 4,
+          "dataset": "repo",
+          "status": "success",
+          "rows_processed": 4030,
+          "rows_loaded": 4030,
+          "duration_seconds": "2.322530",
+          "warnings": [
+            "rbi_repo_rate: stale, latest 2026-10-19, age 53 days exceeds 14"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 5,
+          "dataset": "fx",
+          "status": "success",
+          "rows_processed": 3732,
+          "rows_loaded": 3732,
+          "duration_seconds": "1.064882",
+          "warnings": [],
+          "error_message": null
+        }
+      ]
+    },
+    {
+      "total_observations": 8057,
+      "values_sha256": "685fe1da18a3d70e9ad27296a49378a69abb95b9bca8e31ab760816ca6fdba38",
+      "timestamps_sha256": "8994239bf279e3dc58f150227422a7cc7d66029fd945603c356517321526b297",
+      "duplicate_keys": 0,
+      "series": [
+        {
+          "code": "cpi_inflation_yoy_base_2012_back",
+          "observations": 17,
+          "first_period": "2012-01-01",
+          "last_period": "2013-05-01"
+        },
+        {
+          "code": "cpi_inflation_yoy_base_2012_current",
+          "observations": 142,
+          "first_period": "2014-01-01",
+          "last_period": "2025-12-01"
+        },
+        {
+          "code": "cpi_inflation_yoy_base_2024_current",
+          "observations": 10,
+          "first_period": "2026-01-01",
+          "last_period": "2026-10-01"
+        },
+        {
+          "code": "gdp_growth_yoy_fred",
+          "observations": 58,
+          "first_period": "2012-01-01",
+          "last_period": "2026-04-01"
+        },
+        {
+          "code": "gdp_growth_yoy_mospi_base_2011_12",
+          "observations": 54,
+          "first_period": "2012-04-01",
+          "last_period": "2025-07-01"
+        },
+        {
+          "code": "gdp_growth_yoy_mospi_base_2022_23",
+          "observations": 14,
+          "first_period": "2023-04-01",
+          "last_period": "2026-07-01"
+        },
+        {
+          "code": "rbi_repo_rate",
+          "observations": 4030,
+          "first_period": "2012-01-02",
+          "last_period": "2026-10-19"
+        },
+        {
+          "code": "usd_inr",
+          "observations": 3732,
+          "first_period": "2012-01-03",
+          "last_period": "2026-12-04"
+        }
+      ],
+      "runs": [
+        {
+          "run_id": 6,
+          "dataset": "cpi",
+          "status": "success",
+          "rows_processed": 169,
+          "rows_loaded": 0,
+          "duration_seconds": "1.540855",
+          "warnings": [
+            "CPI published inflation unavailable June-December 2013 in the verified API; back/current segments are separate and not interpolated.",
+            "cpi_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 7,
+          "dataset": "gdp",
+          "status": "success",
+          "rows_processed": 126,
+          "rows_loaded": 0,
+          "duration_seconds": "1.389989",
+          "warnings": [
+            "gdp_growth_yoy_mospi_base_2011_12: stale, latest 2025-07-01, age 528 days exceeds 200",
+            "gdp_growth_yoy_fred: stale, latest 2026-04-01, age 254 days exceeds 200"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 8,
+          "dataset": "repo",
+          "status": "success",
+          "rows_processed": 4030,
+          "rows_loaded": 0,
+          "duration_seconds": "1.915106",
+          "warnings": [
+            "rbi_repo_rate: stale, latest 2026-10-19, age 53 days exceeds 14"
+          ],
+          "error_message": null
+        },
+        {
+          "run_id": 9,
+          "dataset": "fx",
+          "status": "success",
+          "rows_processed": 3732,
+          "rows_loaded": 0,
+          "duration_seconds": "1.050253",
+          "warnings": [],
+          "error_message": null
+        }
+      ]
+    }
+  ],
+  "idempotency_verified": true
+}

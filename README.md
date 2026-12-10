@@ -54,7 +54,15 @@ The database must already exist. The command verifies live connectivity and
 applies DDL atomically; a failure returns a nonzero exit code. Integration tests
 require an explicitly exported `TEST_DATABASE_URL`; CI provides PostgreSQL 16.
 
-No economic observations have been loaded. Before each ingestion implementation, record the
-official documentation URL, access method, actual response fields, units,
-frequency, and revision policy. CI currently runs tests only; scheduled data
-refreshes will be added after ingestion and database access are configured.
+## Run ingestion
+
+```sh
+.venv/bin/python scripts/run_pipeline.py
+.venv/bin/python scripts/run_pipeline.py --dataset cpi
+```
+
+See [pipeline behavior and validation policy](docs/pipeline.md) for source segments,
+known historical gaps, upsert semantics, warnings, and run-log queries. GDP bases
+and the FRED reference remain separate series. A successful rerun changes no rows
+unless source values change. The dashboard is still a placeholder; scheduled
+refreshes and populated dashboard views are future milestones.

@@ -74,3 +74,34 @@ Before a full historical load, enumerate all pages, check coverage/gaps from
 choose how to display series breaks. For GDP, either leave the initial unverified
 YoY quarter missing or use a consistently defined fallback series for its entire
 history. Never label a mixed-base calculation as verified growth.
+
+## Full-ingestion verification (11 December 2026)
+
+Full-history extraction revealed limitations that the earlier spot checks did not:
+
+- Omitting CPI `series` returns overlapping Back/Current records for Jan–May 2013.
+  The implementation queries [Back, 2012–2013](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Back&year=2012,2013&state_code=99&sector_code=3&group_code=0&subgroup_code=0.99&limit=100)
+  and [Current, 2014 onward](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Current&year=2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025&state_code=99&sector_code=3&group_code=0&subgroup_code=0.99&limit=100)
+  separately. Current/Back are verified values from the existing metadata API.
+  **No duplicate is silently discarded.**
+- Back-series published inflation ends in May 2013; the Current series returns
+  null inflation throughout 2013. The checked API therefore does **not** provide
+  published inflation for June–December 2013. The pipeline leaves that coverage
+  gap explicit, keeps Back/Current as separate series, and emits a run warning.
+- For April/May 2020 the headline API supplies an index but `inflation: null` and
+  `status: F*`. These exact source-labelled unavailable inflation periods are
+  omitted with a warning; they are not filled from imputed indices. All other
+  null inflation values in a requested segment fail the dataset. MoSPI's
+  [June 2020 release](https://www.mospi.gov.in/sites/default/files/press_release/CPI%20Press%20Release%20June%202020.pdf)
+  documents the special imputation exercise; the [CPI warehouse](https://www.cpi.mospi.gov.in/Default1.aspx)
+  provides related metadata. The live API's missing inflation remains authoritative
+  for this pipeline, even where an index is available.
+- MoSPI GDP base 2011–12 currently yields growth through calendar Q3 2025;
+  base 2022–23 supplies a separate, more recent series. FRED GDP is always loaded
+  as an independent reference/fallback series with history from Q1 2012. No
+  source/base is spliced into another series and no release is chosen arbitrarily
+  from duplicate quarter keys.
+
+The migration and pipeline preserve these limitations as metadata and persisted
+warnings. See `pipeline.md` for validation policy and the live verification receipt
+for exact per-series counts, dates, fingerprints, and run IDs.
