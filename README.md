@@ -66,3 +66,11 @@ known historical gaps, upsert semantics, warnings, and run-log queries. GDP base
 and the FRED reference remain separate series. A successful rerun changes no rows
 unless source values change. The dashboard is still a placeholder; scheduled
 refreshes and populated dashboard views are future milestones.
+
+## SQL analytics
+
+The [analytics contract](docs/analytics.md) documents five pre-computed PostgreSQL
+views for latest KPIs, CPI, GDP, monthly monetary alignment, and pipeline health.
+`python scripts/apply_schema.py` applies them after the schema/logging migrations.
+The views preserve source/base identities and leave invalid/missing comparisons
+null. Streamlit can query these views directly for the next dashboard milestone.

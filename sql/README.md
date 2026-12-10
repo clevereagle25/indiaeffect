@@ -9,7 +9,7 @@ It does not migrate an incompatible pre-existing schema. Run from the repository
 ```
 
 The default script applies `01_schema.sql` and numbered migrations, including
-`02_pipeline_logging.sql`, in one transaction. The script reads the repository-root `.env` by default; exported variables take
+`02_pipeline_logging.sql` and `03_analytics_views.sql`, in one transaction. The script reads the repository-root `.env` by default; exported variables take
 precedence. `--env-file` and `--schema-file` accept explicit paths. The configured
 PostgreSQL database must already exist; the script does not provision databases
 or roles. Use `postgresql+psycopg://...` with DDL permissions. Connectivity is
@@ -73,3 +73,7 @@ use production DATABASE_URL. CI supplies a disposable PostgreSQL 16 service.
 The additive `02_pipeline_logging.sql` migration adds validated `rows_processed`,
 JSON `warnings`, and generated `duration_seconds` to existing run logs. See
 `docs/pipeline.md` for transaction and status semantics.
+
+`03_analytics_views.sql` defines the five ordinary analytics views with CTEs and
+window functions. Default setup applies 01 → 02 → 03 and probes the views before
+commit. See `docs/analytics.md` for exact columns, units, gaps and monthly coverage.

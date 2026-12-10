@@ -31,12 +31,29 @@ def execute_schema(connection: Connection, sql: str) -> None:
         cursor.execute(sql, prepare=False)
 
 
+ANALYTICS_VIEWS = (
+    "vw_latest_kpis", "vw_cpi_analytics", "vw_gdp_analytics",
+    "vw_monetary_monthly", "vw_pipeline_health",
+)
+
+
+def schema_paths(schema_path: Path) -> list[Path]:
+    """Return bootstrap and numbered migrations in filename order for default setup.
+
+    A custom file is applied alone. Relative spellings of the default bootstrap
+    still apply its sibling migrations. Read all files before opening a transaction.
+    """
+    if schema_path.resolve() != DEFAULT_SCHEMA_PATH.resolve():
+        return [schema_path]
+    return [DEFAULT_SCHEMA_PATH] + [
+        path for path in sorted(DEFAULT_SCHEMA_PATH.parent.glob("[0-9][0-9]_*.sql"))
+        if path != DEFAULT_SCHEMA_PATH
+    ]
+
+
 def apply_schema(engine: Engine, schema_path: Path = DEFAULT_SCHEMA_PATH) -> None:
-    """Verify live connectivity and apply all DDL atomically, or roll it back."""
-    paths = [schema_path]
-    if schema_path == DEFAULT_SCHEMA_PATH:
-        paths += sorted(schema_path.parent.glob("[0-9][0-9]_*.sql"))
-        paths = list(dict.fromkeys(paths))
+    """Verify connectivity and apply numbered SQL files atomically in order."""
+    paths = schema_paths(schema_path)
     scripts = [path.read_text(encoding="utf-8") for path in paths]
     with engine.begin() as connection:
         if connection.execute(text("SELECT :probe"), {"probe": 1}).scalar_one() != 1:
@@ -46,6 +63,9 @@ def apply_schema(engine: Engine, schema_path: Path = DEFAULT_SCHEMA_PATH) -> Non
         # Verify expected objects are queryable before committing the transaction.
         for table in ("indicators", "indicator_observations", "pipeline_runs"):
             connection.exec_driver_sql(f"SELECT 1 FROM {table} LIMIT 0")
+        if schema_path.resolve() == DEFAULT_SCHEMA_PATH.resolve():
+            for view in ANALYTICS_VIEWS:
+                connection.exec_driver_sql(f"SELECT * FROM {view} LIMIT 0")
     logger.info("Live PostgreSQL connectivity verified; schema applied successfully.")
 
 

@@ -1,0 +1,27 @@
+{
+  "verified_at": "2026-12-11T00:33:36.766175+05:30",
+  "ordered_schema_applications": 2,
+  "all_views_nonempty": true,
+  "view_row_counts": {
+    "vw_latest_kpis": 8,
+    "vw_cpi_analytics": 169,
+    "vw_gdp_analytics": 126,
+    "vw_monetary_monthly": 180,
+    "vw_pipeline_health": 4
+  },
+  "application_tables_unchanged": true,
+  "table_fingerprints": {
+    "indicators": {
+      "count": 8,
+      "sha256": "37170d7fa5ddb1ddeee0b417141dd66a44c2be5265bb160f8453d82fb70a444a"
+    },
+    "indicator_observations": {
+      "count": 8057,
+      "sha256": "b7f58a188491da6868b290c64dece5645d72ff5b69b386b71a9dbe9f26ef685f"
+    },
+    "pipeline_runs": {
+      "count": 8,
+      "sha256": "de7a6d2e977d6f73fe3c64da7e923daa9eacb8038946adeab978a105e8a5268c"
+    }
+  }
+}
