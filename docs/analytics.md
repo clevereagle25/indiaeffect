@@ -132,6 +132,6 @@ Each test uses a savepoint; the outer transaction rolls back the entire schema.
 CI runs these fixtures using `TEST_DATABASE_URL`. An optional
 `ANALYTICS_LIVE_DATABASE_URL` enables the separate read-only test requiring all
 five public views to return nonempty ingested data. No network data fetching is
-needed for the fixture tests. `live_analytics_verification.json` records view counts
+needed for the fixture tests. `verification/live_analytics_verification.json` records view counts
 and fingerprints showing that ordered setup and testing preserved the application
 tables and existing run logs.

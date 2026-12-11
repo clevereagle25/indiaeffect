@@ -36,20 +36,21 @@ Streamlit secrets support belongs only to the dashboard query layer.
 
 | Page | PostgreSQL view | Behavior |
 |---|---|---|
-| Overview | `vw_latest_kpis`, `vw_pipeline_health` | Four KPI cards with unit-aware deltas, dates and sources; all-series details; coverage/freshness banner |
+| Overview | `vw_latest_kpis`, `vw_pipeline_health` | Four KPI cards, a cached five-year 2×2 trend grid, all-series details, and operational refresh alerts |
 | Inflation | `vw_cpi_analytics` | Multi-series base selector, date range, separate Plotly CPI/rolling-average traces |
 | GDP | `vw_gdp_analytics` | Explicit MoSPI-base/FRED selector, date range, quarterly YoY bar chart |
 | Monetary & FX | `vw_monetary_monthly` | CPI-basis selector, date range, repo/real-policy chart, FX monthly-average and YoY charts, coverage table |
-| Pipeline Health | `vw_pipeline_health` | Latest status/time, last success, processed/changed rows, duration, persisted warning callouts |
+| Pipeline Health | `vw_pipeline_health` | Compact status/time/rows/duration table; neutral historical caveats and actionable warnings |
 
 The Overview prefers current MoSPI CPI/GDP base series and labels them explicitly.
 If a preferred series is absent, it shows the latest available series in that
 indicator family with its own name/source. No other series is substituted into
 historical charts or economic calculations.
 
-Dates in pipeline status tables are shown in Asia/Kolkata time. The banner flags
-non-success status, no successful run, a success older than six days, or persisted
-warnings. That six-day threshold (five-day schedule plus one-day grace) is a dashboard operational policy; a recent
+Dates in pipeline status tables are shown in Asia/Kolkata time. The banner flags failed latest attempts or missed refreshes (no successful run,
+a success older than six days, or a dataset absent from otherwise populated run
+history). Known CPI gaps and other source warnings never trigger it; a running
+attempt with a recent success is not an alert. That six-day threshold (five-day schedule plus one-day grace) is a dashboard operational policy; a recent
 successful run does not imply the upstream economic observations are current.
 
 ## Query/cache boundary
@@ -105,7 +106,7 @@ precedence, cache reuse/copies/database isolation, and sanitized failures.
 states, navigation, date/base selectors and missing-month chart breaks. Synthetic
 fixtures live in `tests/dashboard_fixtures.py` and do not contain real observations.
 
-`live_dashboard_verification.json` records real PostgreSQL rendering for all five
+`verification/live_dashboard_verification.json` records real PostgreSQL rendering for all five
 pages plus the navigation entry point, server health, unchanged database tables,
 and **five SELECTs total** across all pages and repeated reruns. Browser inspection
 also confirms the actual local app renders its cards, charts and status warnings.
@@ -118,3 +119,38 @@ and [Plotly line charts](https://plotly.com/python/line-charts/).
 For live pytest smoke tests, export `DASHBOARD_LIVE_DATABASE_URL` securely.
 `tests/test_dashboard_live.py` renders every page against populated views without
 mocking the query layer. `docs/dashboard_overview.png` is a browser-captured preview.
+
+## v1.1 UX and alert polish
+
+Overview places four Plotly trends in a 2×2 grid below the KPI cards: CPI, GDP YoY,
+monthly repo, and USD/INR monthly average. Its five-calendar-year window is anchored
+to the current Asia/Kolkata date, so stale history is not presented as current.
+CPI bases/segments and GDP bases/FRED reference are separate traces. GDP uses
+quarterly bars; monthly lines retain explicit gap breaks. Empty trend histories
+leave KPI cards available and show neutral missing-data captions.
+
+The grid uses the existing cached CPI, GDP and monetary-view functions. All pages
+and reruns still require only five initial view SELECTs total (one per existing
+view); the grid adds no SQL statement or round trip beyond these shared cache fills.
+
+The Overview banner is operational-only: a failed latest run is an error; a missed
+six-day refresh deadline/no successful run is a warning. Empty installation history
+is informational. Historical CPI notes and routine source coverage never trigger
+this banner. Pipeline Health classifies known CPI June–December 2013 and explicit
+April/May 2020 omissions as `st.info`. Unrecognized quality issues and real source
+staleness remain warnings; failed runs remain errors.
+
+Repo source staleness is now 75 days. Health re-evaluates legacy repo warning dates
+under this current policy, hiding obsolete within-threshold warnings and updating
+stale ones, while leaving persisted pipeline history untouched.
+
+The health table has six compact, full-width columns: Dataset, Status, Last Run
+(IST), Last Success (IST), Rows, Duration. Dataset labels are uppercase, dates are
+compact IST timestamps, Rows means processed observations, and duration is shown
+in seconds (blank while running).
+
+Inflation, GDP and Monetary & FX offer UTF-8 CSV downloads of the current date and
+series selection, with no extra query or download-triggered rerun. Monetary export
+retains displayed repo/FX months; when a specific CPI basis is selected, other CPI
+and real-policy fields are blanked rather than exporting the wrong basis. All-bases
+exports preserve labelled overlapping rows from the view.

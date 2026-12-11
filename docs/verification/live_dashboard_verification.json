@@ -1,0 +1,54 @@
+{
+  "version": "1.1",
+  "verified_at": "2026-12-11T15:18:05.710447+05:30",
+  "pages": {
+    "overview": {
+      "rendered": true,
+      "charts": 4,
+      "downloads": 0,
+      "info_notices": 0,
+      "warnings": 0
+    },
+    "inflation": {
+      "rendered": true,
+      "charts": 1,
+      "downloads": 1,
+      "info_notices": 1,
+      "warnings": 0
+    },
+    "gdp": {
+      "rendered": true,
+      "charts": 1,
+      "downloads": 1,
+      "info_notices": 1,
+      "warnings": 0
+    },
+    "monetary": {
+      "rendered": true,
+      "charts": 3,
+      "downloads": 1,
+      "info_notices": 0,
+      "warnings": 1
+    },
+    "health": {
+      "rendered": true,
+      "charts": 0,
+      "downloads": 0,
+      "info_notices": 2,
+      "warnings": 2
+    }
+  },
+  "view_selects_across_pages_and_reruns": 5,
+  "database_tables_unchanged": true,
+  "repo_staleness_days": 75,
+  "full_pytest_passed": 193,
+  "browser_verified": [
+    "Overview trend grid",
+    "Six-column Pipeline Health table",
+    "Neutral historical CPI callouts"
+  ],
+  "previews": [
+    "docs/dashboard_overview.png",
+    "docs/dashboard_health.png"
+  ]
+}

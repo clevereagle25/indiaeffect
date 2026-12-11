@@ -2,7 +2,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from indiaeffect import queries
-from indiaeffect.ui.common import COLORS, date_filter, line_trace, load_frame, safe_page, series_labels, style_chart
+from indiaeffect.ui.common import COLORS, csv_download, date_filter, line_trace, load_frame, safe_page, series_labels, style_chart
 
 
 @safe_page
@@ -24,6 +24,7 @@ def render() -> None:
     if filtered.empty:
         st.info("Select a CPI series with observations in this date range.")
         return
+    csv_download(filtered,"indiaeffect_cpi.csv","cpi_download")
     figure = go.Figure()
     for index,code in enumerate(selected):
         group = filtered.loc[filtered["series_code"] == code]

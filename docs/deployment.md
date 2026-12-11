@@ -1,10 +1,9 @@
 # Deployment and scheduled refreshes
 
-Status: configuration is ready and a clean regular package installation has been
-verified locally. A hosted Streamlit demo has **not** been verified. A GitHub-hosted run was
-reported to succeed for CPI/repo and fail for GDP/FX on the keyless FRED CSV
-transport; the JSON API update still needs a new GitHub-hosted run. No account settings or repository secrets were
-changed by this milestone. The README demo link intentionally remains a placeholder.
+Status: the [live Streamlit app](https://indiaeffect.streamlit.app) and
+[GitHub Actions pipeline](https://github.com/clevereagle25/indiaeffect/actions/workflows/pipeline.yml)
+are **verified and active**, as confirmed by the project maintainer. The instructions
+below describe the running deployment and how to maintain or recreate it.
 
 ## Exact Streamlit Community Cloud settings
 
@@ -22,8 +21,8 @@ Python and add secrets under Advanced settings. Its documented default is 3.12;
 this project selects 3.14 to match the local runtime and scheduled workflow.
 [Official deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
-Add this in the Cloud app's **Advanced settings → Secrets** field, replacing every
-placeholder with the actual connection information:
+Use the actual connection information in the Cloud app's
+**Advanced settings → Secrets** field:
 
 ```toml
 DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
@@ -35,8 +34,8 @@ credentials into the README, issue reports, screenshots or committed files.
 
 The database must already exist and be reachable from the cloud runtimes. Populate
 it and apply all SQL before deploying the dashboard. The dashboard opens read-only
-transactions and reads only the five public analytics views. A dedicated SELECT-only
-dashboard role is recommended when configuring credentials; the GitHub ingestion
+transactions and reads only the five public analytics views. Use the manual least-privilege
+dashboard-role procedure below when configuring Cloud credentials; the GitHub ingestion
 credential needs schema and write permissions. This repo does not create database
 users or grant privileges automatically.
 
@@ -59,8 +58,8 @@ required. The UI's configuration precedence remains environment → `.env` →
 A fresh temporary venv was installed with `pip install -r requirements.txt`.
 Verification confirmed imports from its `site-packages`, non-editable installation
 metadata, correct SQL asset paths, imports outside the checkout, and live Overview
-rendering. See `deployment_verification.json`. This was a local macOS check;
-GitHub's Ubuntu runner and hosted Community Cloud execution remain external checks.
+rendering. See `verification/deployment_verification.json` for that timestamped
+local check; the hosted application and Actions pipeline are also active and verified.
 Runtime dependencies currently follow `pyproject.toml` without a frozen lockfile.
 
 ### Publish sequence
@@ -72,8 +71,8 @@ Runtime dependencies currently follow `pyproject.toml` without a frozen lockfile
 3. In Streamlit Community Cloud, choose Create app and enter the exact settings
    above. Add the TOML secret and deploy.
 4. Confirm all five pages render, including source/base labels and pipeline warnings.
-5. Copy the actual assigned `https://…streamlit.app` URL into the README's Live demo
-   placeholder. No live demo URL is assumed by this repository.
+5. Verify the README links to the active app at
+   [indiaeffect.streamlit.app](https://indiaeffect.streamlit.app).
 
 ## GitHub Actions pipeline
 
@@ -145,14 +144,16 @@ shared adapter in `src/indiaeffect/sources/fred.py`:
   logs. urllib3 retry/debug messages redact `api_key` query values as well.
 
 Official contract: [FRED observations API](https://fred.stlouisfed.org/docs/api/fred/series_observations.html).
-After adding the GitHub secret, push the change and manually rerun the workflow;
-confirm both `gdp` and `fx` succeed and report `transport=official JSON API`.
+When rotating the GitHub secret or changing transport code, manually rerun the
+workflow and confirm both `gdp` and `fx` report `transport=official JSON API`.
 
 ### GitHub action runtimes
 
-Both workflows pin the latest releases verified for this update:
-[`actions/checkout@v7.0.1`](https://github.com/actions/checkout/releases/tag/v7.0.1)
-and [`actions/setup-python@v7.1.0`](https://github.com/actions/setup-python/releases/tag/v7.1.0).
+Both workflows track the latest Node 24-compatible major versions verified for
+this update: [`actions/checkout@v7`](https://github.com/actions/checkout/tree/v7)
+and [`actions/setup-python@v7`](https://github.com/actions/setup-python/tree/v7).
+The latest releases checked were checkout 7.0.1 and setup-python 7.1.0; major tags
+receive compatible fixes without another workflow edit.
 Their official `action.yml` files declare `runs.using: node24`
 ([checkout](https://github.com/actions/checkout/blob/v7.0.1/action.yml),
 [setup-python](https://github.com/actions/setup-python/blob/v7.1.0/action.yml)).
@@ -204,6 +205,145 @@ Authenticated GDP and FX ingestion completed successfully using `.env` and the
 configured PostgreSQL database: GDP processed 126 observations and FX processed
 3,732, with zero inserted/changed rows in either dataset. Two JSON API calls and
 zero CSV calls were observed. The full live-enabled pytest suite passed all
-173 tests with no skips. See `fred_api_verification.json` for run IDs/durations.
-The updated workflow still requires a GitHub-hosted manual rerun to verify the
-cloud environment; local success does not establish that cloud result.
+173 tests with no skips. See `verification/fred_api_verification.json` for run IDs/durations.
+This receipt records the earlier local FRED check. The maintainer has since
+confirmed the GitHub-hosted pipeline is verified and active.
+
+## Manual least-privilege Streamlit role
+
+The [04_readonly_role.sql template](../sql/04_readonly_role.sql) is **manual-only**.
+Automatic schema setup explicitly allows only SQL 01–03, and rejects this file even
+when passed with `--schema-file`. Neither CI nor the scheduled pipeline applies it.
+No role, password, grants, or existing database privileges are changed by adding
+this template. It deliberately fails if `indiaeffect_dashboard` already exists;
+review an existing role rather than silently reusing one with unknown access.
+
+### 1. Connect as the database administrator
+
+Use a trusted provider SQL console or `psql` with CREATEROLE/grant authority. The
+psql template uses `\gset`; for a provider console, execute the SQL statements with
+the quoted database name substituted for `:"dashboard_database"`. Prefer psql:
+
+```sh
+# Configure SSL as required by your provider; password is prompted, not in history.
+PGSSLMODE=require psql -h HOST -p 5432 -U ADMIN_USER -d DATABASE -W -X -v ON_ERROR_STOP=1
+```
+
+Use provider connection details, not literal HOST/ADMIN_USER/DATABASE. `psql` uses
+libpq connection syntax, not SQLAlchemy's `postgresql+psycopg` URL suffix. Keep the
+GitHub Actions `DATABASE_URL` as the separate ingestion/schema-owner credential.
+
+### 2. Review additive PUBLIC privileges
+
+PostgreSQL grants are additive. Every role belongs to `PUBLIC`, including a role
+with `NOINHERIT`; revoking a privilege from the new role alone cannot deny a PUBLIC
+grant. The template checks effective access and **rolls back** if broad privileges
+would allow other application-table/column/sequence access, database/schema creation,
+temporary tables, maintenance privileges (PostgreSQL 17+), or accessible
+application SECURITY DEFINER functions.
+
+Review these inherited grants before running the template. On a **dedicated MVP
+database**, an administrator can explicitly revoke the relevant shared privileges
+below after confirming other users retain the permissions they need:
+
+```sql
+-- Replace YOUR_DATABASE with the actual quoted database identifier.
+-- These affect every role receiving access through PUBLIC; review before executing.
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE CREATE, TEMPORARY ON DATABASE "YOUR_DATABASE" FROM PUBLIC;
+```
+
+If audits find PUBLIC SELECT/column/sequence grants or SECURITY DEFINER function
+execution on other application objects, revoke those **specific** shared grants
+and grant needed access back to the appropriate named roles. Do not perform blanket
+revokes on a shared database without reviewing the other applications. The template
+does not make these shared changes automatically. Normal PostgreSQL system-catalog
+visibility is outside the application-view boundary.
+
+### 3. Apply the reviewed template manually
+
+In the administrator psql session, from the repository working directory:
+
+```text
+\i sql/04_readonly_role.sql
+```
+
+It creates a fresh `indiaeffect_dashboard` login role with no superuser, role/database
+creation, replication, inheritance, or RLS-bypass capabilities. It grants CONNECT
+to the current database, USAGE on `public`, and **SELECT on exactly**:
+
+- `public.vw_latest_kpis`
+- `public.vw_cpi_analytics`
+- `public.vw_gdp_analytics`
+- `public.vw_monetary_monthly`
+- `public.vw_pipeline_health`
+
+It grants no base-table or sequence access, no write privileges, no role memberships,
+no grant options and no default privileges on future objects. The audits and grants
+run in one transaction; audit failure leaves no partially configured role behind.
+Views use their owner's underlying-table permissions, so do **not** grant base-table
+SELECT or enable `security_invoker` to make the dashboard work. The template rejects
+security-invoker analytics views. `CREATE OR REPLACE VIEW` preserves existing view
+grants; a deliberately dropped/recreated view needs its grants reapplied manually.
+
+`default_transaction_read_only=on` is also configured as defense in depth. A client
+can change that session default; the actual security boundary is the object grants,
+not the default or the dashboard's read-only transactions.
+
+### 4. Set the password privately
+
+After the template commits, use the interactive prompt in the administrator session:
+
+```text
+\password indiaeffect_dashboard
+```
+
+Use a fresh strong password; do not put it in SQL files, commands, commits or receipts.
+If the provider manages role passwords through its console, use that supported
+mechanism. A fresh role has no usable password until this step.
+
+### 5. Verify as the dashboard role
+
+Open a new psql connection as `indiaeffect_dashboard`. Run these queries separately:
+
+```sql
+SELECT current_user;
+SELECT * FROM public.vw_latest_kpis LIMIT 1;
+SELECT * FROM public.vw_cpi_analytics LIMIT 1;
+SELECT * FROM public.vw_gdp_analytics LIMIT 1;
+SELECT * FROM public.vw_monetary_monthly LIMIT 1;
+SELECT * FROM public.vw_pipeline_health LIMIT 1;
+
+-- Each application-base-table read must report permission denied:
+SELECT * FROM public.indicators LIMIT 1;
+SELECT * FROM public.indicator_observations LIMIT 1;
+SELECT * FROM public.pipeline_runs LIMIT 1;
+
+-- Both results must be false:
+SELECT has_schema_privilege(current_user, 'public', 'CREATE');
+SELECT has_table_privilege(current_user, 'public.indicator_observations',
+                          'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');
+```
+
+If a check fails, fix permissions before changing Cloud secrets. Do not broaden the
+role's permissions to bypass an error. Recheck after later privilege/schema changes.
+
+### 6. Configure only the Cloud dashboard credential
+
+Set the app's Community Cloud `DATABASE_URL` secret using the new role and its
+privately chosen, URL-encoded password:
+
+```toml
+DATABASE_URL = "postgresql+psycopg://indiaeffect_dashboard:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+```
+
+Retain the provider's required host/port/SSL options. Restart/reboot the Cloud app so
+cached connection resources are recreated, then confirm all five pages load. Ensure
+no exported environment variable or deployed `.env` overrides this secret. Keep
+GitHub Actions' `DATABASE_URL` unchanged as the separate write-capable credential;
+`FRED_API_KEY` belongs only to ingestion. The manual role template is reviewed and
+contract-tested in this repository; it is not automatically executed against the
+live database during tests or normal setup.
+
+PostgreSQL references: [view-owner and security-invoker permissions](https://www.postgresql.org/docs/current/sql-createview.html),
+[GRANT / PUBLIC privileges](https://www.postgresql.org/docs/current/sql-grant.html).

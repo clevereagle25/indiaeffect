@@ -108,11 +108,11 @@ install; no editable install or `PYTHONPATH` adjustment is needed.
 
 | Page | What it shows | View |
 |---|---|---|
-| Overview | Latest values, deltas, observation dates, sources and freshness banner | `vw_latest_kpis`, `vw_pipeline_health` |
+| Overview | Latest KPIs, source/date labels, five-year trend grid and operational refresh alerts | `vw_latest_kpis`, `vw_pipeline_health` |
 | Inflation | Monthly inflation and complete 12-month average with base/date filters | `vw_cpi_analytics` |
 | GDP | Quarterly YoY growth with explicit MoSPI-base or FRED selection | `vw_gdp_analytics` |
 | Monetary & FX | Monthly repo, ex-post real policy rate, USD/INR average and YoY movement | `vw_monetary_monthly` |
-| Pipeline Health | Latest attempt, last success, processed/changed rows, durations and warnings | `vw_pipeline_health` |
+| Pipeline Health | Compact status table, neutral historical caveats, and actionable warnings | `vw_pipeline_health` |
 
 Streamlit reads **only these five views** in read-only transactions. Window math
 lives in PostgreSQL; UI interactions filter cached results rather than repeatedly
@@ -168,7 +168,8 @@ configuration and AppTest rendering. CI provides disposable PostgreSQL for SQL
 math, constraints, rollback, logging and idempotency tests. Optional live-view/page
 checks require explicitly configured test URLs; see the deployment guide.
 
-Verified local evidence, with no claimed hosted execution:
+The live Streamlit app and scheduled GitHub Actions pipeline are verified and
+active, as confirmed by the maintainer. Supporting timestamped local evidence:
 
 - **157 tests passed** with PostgreSQL and live dashboard checks enabled; both
   workflow files passed YAML parsing and actionlint validation.
@@ -181,17 +182,19 @@ Verified local evidence, with no claimed hosted execution:
 - **Regular clean installation** imported from fresh `site-packages` and rendered
   the live Overview without relying on the development editable installation.
 
-Receipts: [pipeline](docs/live_pipeline_verification.json),
-[analytics](docs/live_analytics_verification.json),
-[dashboard](docs/live_dashboard_verification.json),
-[deployment readiness](docs/deployment_verification.json).
+Receipts: [pipeline](docs/verification/live_pipeline_verification.json),
+[analytics](docs/verification/live_analytics_verification.json),
+[dashboard](docs/verification/live_dashboard_verification.json),
+[installation](docs/verification/deployment_verification.json),
+[FRED API](docs/verification/fred_api_verification.json),
+[hygiene/security](docs/verification/hygiene_verification.json).
 
 ## Project layout
 
 ```text
 src/indiaeffect/     Typed extraction, validation, loading, queries and UI modules
 scripts/            Schema application and pipeline CLI entrypoints
-sql/                Ordered PostgreSQL schema, logging migration and analytics views
+sql/                Automatic SQL 01–03 plus a manual read-only-role template
 tests/              Offline, PostgreSQL and Streamlit AppTest coverage
 .github/workflows/  CI tests and scheduled/manual ingestion
 .streamlit/         Theme, safe error settings and secrets template
@@ -202,3 +205,19 @@ MVP scope is deliberately limited to four indicators. Scheduled ingestion and ho
 described in the deployment guide; rate limits, upstream revisions,
 source staleness, partial months, unfrozen dependencies and the absence of revision
 history remain documented limitations. [Resume bullets](docs/resume_bullets.md).
+
+### v1.1 UX polish
+
+Overview includes a five-year 2×2 Plotly trend grid using the same cached views.
+Operational alerts distinguish failed/missed refreshes from historical caveats;
+repo staleness allows 75 days. Pipeline Health has a compact six-column table, and
+all three detailed indicator pages export their filtered data as CSV.
+
+### Deployment hygiene and least privilege
+
+[Verification receipts](docs/verification/) are grouped separately from guides.
+Both workflows use Node 24-compatible `actions/checkout@v7` and
+`actions/setup-python@v7`. Streamlit can use a dedicated login with SELECT on only
+the five analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
+`sql/04_readonly_role.sql` contains no credentials and is excluded from automatic
+schema application. GitHub ingestion retains its separate write-capable credential.

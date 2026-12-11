@@ -28,9 +28,9 @@ def sample_frames():
             ("rbi_repo_rate","RBI repo rate",5.0,None,"percent","BIS/RBI"),
             ("usd_inr","USD/INR",80.0,0.3,"INR per USD","FRED/Federal Reserve"))
     ])
-    monetary = pd.DataFrame([dict(month_start=date(2014,m,1),repo_rate_pct=8.0,repo_observation_date=date(2014,m,25),
+    monetary = pd.DataFrame([dict(month_start=date(2024,m,1),repo_rate_pct=8.0,repo_observation_date=date(2024,m,25),
         repo_observation_count=20,usd_inr_monthly_avg=60.0,usd_inr_yoy_pct=None if m==1 else 2.0,
-        fx_observation_count=20,fx_last_observation_date=date(2014,m,25),cpi_series_code=CPI_OLD,
+        fx_observation_count=20,fx_last_observation_date=date(2024,m,25),cpi_series_code=CPI_OLD,
         cpi_base_year="2012",cpi_series_segment="current",cpi_inflation_yoy_pct=5.0,real_policy_rate_pct=3.0,is_current_month=False)
         for m in (1,2,4)])
     health = pd.DataFrame([dict(dataset=dataset,latest_run_status="success",latest_run_started_at=now,

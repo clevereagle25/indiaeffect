@@ -32,7 +32,7 @@ def test_every_page_renders_view_data(frames,page):
     rendered=app(page)
     assert not rendered.exception and not rendered.error
     assert rendered.title
-    if page=="overview":assert len(rendered.metric)==4
+    if page=="overview":assert len(rendered.metric)==4 and len(rendered.get("plotly_chart"))==4
     if page in ("inflation","gdp"):assert len(rendered.get("plotly_chart"))==1
     if page=="monetary":assert len(rendered.get("plotly_chart"))==3
     if page=="health":assert len(rendered.dataframe)==1 and rendered.warning
@@ -109,3 +109,144 @@ def test_freshness_banner_matches_scheduled_refresh_cadence(frames,age_days,warn
     assert not rendered.exception
     assert bool(rendered.warning)==warning
     assert bool(rendered.success)==(not warning)
+
+
+def test_overview_ignores_source_caveats_and_running_attempts(frames):
+    frames['health']['warnings']=[['CPI published inflation unavailable June-December 2013'],
+        ['routine source coverage note'],['rbi_repo_rate: stale, latest 2026-10-19, age 53 days exceeds 14'],[]]
+    frames['health'].loc[0,'latest_run_status']='running'
+    rendered=app('overview')
+    assert not rendered.exception and not rendered.error and not rendered.warning
+    assert rendered.success
+
+
+def test_overview_failed_attempt_is_an_operational_error(frames):
+    frames['health'].loc[0,'latest_run_status']='failed'
+    rendered=app('overview')
+    assert not rendered.exception and len(rendered.error)==1
+    assert 'CPI' in rendered.error[0].value and 'failed' in rendered.error[0].value
+
+
+def test_missing_success_is_an_overdue_refresh(frames):
+    frames['health'].loc[0,'last_successful_run_at']=None
+    rendered=app('overview')
+    assert not rendered.exception and rendered.warning
+    assert 'Scheduled refresh overdue' in rendered.warning[0].value
+
+
+def test_known_historical_cpi_notes_are_neutral_and_table_is_compact(frames):
+    frames['health']['warnings']=[[
+        'CPI published inflation unavailable June-December 2013 in the verified API; back/current segments are separate and not interpolated.',
+        'cpi_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01',
+    ],[],[],[]]
+    rendered=app('health')
+    assert not rendered.exception and not rendered.error and not rendered.warning
+    assert len(rendered.info)==2
+    table=rendered.dataframe[0].value
+    assert list(table.columns)==['Dataset','Status','Last Run (IST)','Last Success (IST)','Rows','Duration']
+    assert table['Dataset'].tolist()==['CPI','GDP','REPO','FX']
+    assert table['Duration'].tolist()==['1.5 s']*4
+    assert table['Last Run (IST)'].str.len().max()<=18
+
+
+def test_only_known_caveats_get_neutral_classification():
+    from indiaeffect.ui.alerts import source_notice
+    assert source_notice('cpi','Unexpected monthly gap after 2025-01-01')[0]=='warning'
+    assert source_notice('cpi','source-labelled unavailable inflation omitted at 2025-01-01')[0]=='warning'
+    assert source_notice('repo','rbi_repo_rate: stale, latest 2026-01-01, age 15 days exceeds 14',date(2026,3,17)) is None
+    level,message=source_notice('repo','rbi_repo_rate: stale, latest 2026-01-01, age 15 days exceeds 14',date(2026,3,18))
+    assert level=='warning' and 'age 76 days exceeds 75' in message
+
+
+def test_five_year_window_is_calendar_based_and_excludes_future():
+    from indiaeffect.ui.pages.overview import recent_trend
+    frame=pd.DataFrame({'date':[date(2021,12,10),date(2021,12,11),date(2026,12,11),date(2026,12,12)]})
+    result=recent_trend(frame,'date',pd.Timestamp('2026-12-11',tz='Asia/Kolkata'))
+    assert result['date'].tolist()==[date(2021,12,11),date(2026,12,11)]
+
+
+def test_overview_trends_separate_cpi_bases_and_gdp_providers(frames):
+    extra=frames['cpi'].iloc[[0]].copy();extra['observation_date']=date(2025,1,1)
+    frames['cpi']=pd.concat([frames['cpi'],extra],ignore_index=True)
+    rendered=app('overview')
+    charts=rendered.get('plotly_chart')
+    assert len(charts)==4 and not rendered.error
+    cpi_spec=json.loads(charts[0].proto.spec)
+    assert {trace['name'] for trace in cpi_spec['data']}=={'2012 · Current','2024 · Current'}
+    assert all(not trace['connectgaps'] for trace in cpi_spec['data'])
+    gdp_spec=json.loads(charts[1].proto.spec)
+    assert {trace['name'] for trace in gdp_spec['data']}=={'MoSPI · 2022-23','FRED reference'}
+    assert all(trace['type']=='bar' for trace in gdp_spec['data'])
+
+
+@pytest.mark.parametrize('page',('inflation','gdp','monetary'))
+def test_filtered_pages_offer_csv_download(frames,page):
+    rendered=app(page)
+    buttons=rendered.get('download_button')
+    assert len(buttons)==1 and buttons[0].proto.label=='Download filtered CSV'
+
+
+@pytest.mark.parametrize('page,selected,start,end,expected_rows',[
+    ('inflation',CPI_NEW,date(2026,1,1),date(2026,1,1),1),
+    ('gdp','gdp_growth_yoy_fred',date(2026,1,1),date(2026,4,1),2),
+    ('monetary',None,date(2024,1,1),date(2024,2,1),2),
+])
+def test_csv_bytes_match_date_and_series_filters(frames,monkeypatch,page,selected,start,end,expected_rows):
+    from io import BytesIO
+    from indiaeffect.ui import common
+    captured=[]
+    monkeypatch.setattr(common.st,'download_button',lambda *args,**kwargs:captured.append(kwargs))
+    rendered=app(page)
+    if page=='inflation':rendered.multiselect[0].set_value([selected]).run()
+    elif page=='gdp':rendered.selectbox[0].set_value(selected).run()
+    rendered.date_input[0].set_value((start,end)).run()
+    assert not rendered.exception and not rendered.error
+    payload=captured[-1]
+    assert payload['mime']=='text/csv' and payload['on_click']=='ignore'
+    exported=pd.read_csv(BytesIO(payload['data']))
+    assert len(exported)==expected_rows
+    date_column='month_start' if page=='monetary' else 'observation_date'
+    assert pd.to_datetime(exported[date_column]).dt.date.between(start,end).all()
+    if selected:assert set(exported['series_code'])=={selected}
+
+
+def test_monetary_export_keeps_fx_months_without_other_cpi_bases(frames):
+    from indiaeffect.ui.pages.monetary import export_data
+    frame=frames['monetary'].copy()
+    extra=frame.iloc[[0]].copy()
+    extra['cpi_series_code']=CPI_NEW;extra['cpi_base_year']='2024';extra['real_policy_rate_pct']=4.0
+    frame=pd.concat([frame,extra],ignore_index=True)
+    exported=export_data(frame,CPI_NEW)
+    assert len(exported)==3 and set(exported['cpi_series_code'].dropna())=={CPI_NEW}
+    assert exported['usd_inr_monthly_avg'].notna().all()
+    assert exported['real_policy_rate_pct'].notna().sum()==1
+    assert len(export_data(frame,'All bases separately'))==4
+
+
+def test_overview_and_detail_pages_share_five_cached_view_reads(monkeypatch):
+    from unittest.mock import MagicMock
+    frames=sample_frames()
+    queries._read_view.clear()
+    monkeypatch.setattr(queries,'dashboard_database_url',lambda:'postgresql+psycopg://cache-test')
+    monkeypatch.setattr(queries,'_engine',lambda *_:MagicMock())
+    def read(statement,*args,**kwargs):
+        for name,(view,_,_) in queries.VIEW_SPECS.items():
+            if 'public.'+view in str(statement):return frames[name].copy()
+        raise AssertionError('Unexpected view query')
+    reader=MagicMock(side_effect=read)
+    monkeypatch.setattr(queries.pd,'read_sql_query',reader)
+    try:
+        rendered=app('overview');rendered.run()
+        assert not rendered.error and len(rendered.get('plotly_chart'))==4
+        assert reader.call_count==5
+        for page in ('inflation','gdp','monetary','health'):
+            assert not app(page).error
+        assert reader.call_count==5
+    finally:queries._read_view.clear()
+
+
+def test_overview_keeps_kpis_when_trend_views_are_empty(frames):
+    for name in ('cpi','gdp','monetary'):frames[name]=pd.DataFrame()
+    rendered=app('overview')
+    assert not rendered.exception and not rendered.error
+    assert len(rendered.metric)==4 and len(rendered.get('plotly_chart'))==4

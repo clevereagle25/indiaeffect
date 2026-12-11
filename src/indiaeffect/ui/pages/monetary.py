@@ -2,7 +2,19 @@
 import plotly.graph_objects as go
 import streamlit as st
 from indiaeffect import queries
-from indiaeffect.ui.common import COLORS, date_filter, line_trace, load_frame, safe_page, style_chart
+from indiaeffect.ui.common import COLORS, csv_download, date_filter, line_trace, load_frame, safe_page, style_chart
+
+
+def export_data(frame: pd.DataFrame, basis: str) -> pd.DataFrame:
+    """Retain displayed repo/FX months, with only the selected CPI-derived fields."""
+    if basis == "All bases separately":
+        return frame.sort_values("month_start").copy()
+    export = frame.assign(_basis_match=frame["cpi_series_code"].eq(basis))
+    export = export.sort_values("_basis_match",ascending=False).drop_duplicates("month_start").copy()
+    columns = [column for column in ("cpi_series_code","cpi_base_year","cpi_series_segment","cpi_source",
+               "cpi_inflation_yoy_pct","real_policy_rate_pct") if column in export]
+    export.loc[~export["_basis_match"],columns] = None
+    return export.drop(columns="_basis_match").sort_values("month_start")
 
 
 @safe_page
@@ -23,6 +35,7 @@ def render() -> None:
     filtered = date_filter(frame,"month_start","monetary")
     if filtered is None:
         return
+    csv_download(export_data(filtered,basis),"indiaeffect_monetary_fx.csv","monetary_download")
     monthly = filtered.drop_duplicates("month_start").sort_values("month_start")
     figure = go.Figure()
     line_trace(figure,monthly,"month_start","repo_rate_pct","Repo · last published in month",COLORS[0])

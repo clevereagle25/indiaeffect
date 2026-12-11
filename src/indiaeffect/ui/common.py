@@ -87,7 +87,13 @@ def warnings_for(value: object) -> list[str]:
     return [safe_warning(item) for item in value] if isinstance(value,(list,tuple)) else []
 
 
-def display_time(value: object) -> str:
+def display_time(value: object, compact: bool = False) -> str:
     if pd.isna(value):
         return "—"
-    return pd.Timestamp(value).tz_convert("Asia/Kolkata").strftime("%d %b %Y, %H:%M IST")
+    return pd.Timestamp(value).tz_convert("Asia/Kolkata").strftime("%d %b %y %H:%M" if compact else "%d %b %Y, %H:%M IST")
+
+
+def csv_download(frame: pd.DataFrame, filename: str, key: str) -> None:
+    """Export only the already-filtered view rows; no extra data access or rerun."""
+    st.download_button("Download filtered CSV", data=frame.to_csv(index=False).encode("utf-8"),
+                       file_name=filename, mime="text/csv", key=key, on_click="ignore")

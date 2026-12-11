@@ -212,3 +212,13 @@ def test_known_missing_periods_are_warned_and_unexpected_gaps_still_fail():
     assert any("unavailable" in warning for warning in validate("cpi", [item], AS_OF))
     with pytest.raises(DataError, match="gap"):
         validate("cpi", [replace(item, known_missing_periods=())], AS_OF)
+
+
+@pytest.mark.parametrize('age,stale',[(14,False),(74,False),(75,False),(76,True)])
+def test_repo_staleness_uses_75_day_boundary(age,stale):
+    from datetime import timedelta
+    latest=AS_OF-timedelta(days=age)
+    item=sample('repo')
+    item=replace(item,expected_start=latest,observations=(replace(item.observations[0],period_start=latest),))
+    warnings=validate('repo',[item],AS_OF)
+    assert any('stale' in message for message in warnings)==stale

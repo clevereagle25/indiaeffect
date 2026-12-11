@@ -14,6 +14,8 @@ from indiaeffect.logging_config import configure_logging
 
 logger = logging.getLogger(__name__)
 DEFAULT_SCHEMA_PATH = PROJECT_ROOT / "sql" / "01_schema.sql"
+AUTOMATIC_SQL_FILES = ("01_schema.sql", "02_pipeline_logging.sql", "03_analytics_views.sql")
+MANUAL_ROLE_TEMPLATE = "04_readonly_role.sql"
 
 
 def execute_schema(connection: Connection, sql: str) -> None:
@@ -38,17 +40,16 @@ ANALYTICS_VIEWS = (
 
 
 def schema_paths(schema_path: Path) -> list[Path]:
-    """Return bootstrap and numbered migrations in filename order for default setup.
+    """Return only the reviewed automatic SQL allowlist in dependency order.
 
     A custom file is applied alone. Relative spellings of the default bootstrap
-    still apply its sibling migrations. Read all files before opening a transaction.
+    still apply its allowed sibling migrations. Manual role SQL is never applied. Read all files before opening a transaction.
     """
+    if schema_path.name == MANUAL_ROLE_TEMPLATE:
+        raise ValueError("The read-only role template is manual administrator SQL; use psql after review.")
     if schema_path.resolve() != DEFAULT_SCHEMA_PATH.resolve():
         return [schema_path]
-    return [DEFAULT_SCHEMA_PATH] + [
-        path for path in sorted(DEFAULT_SCHEMA_PATH.parent.glob("[0-9][0-9]_*.sql"))
-        if path != DEFAULT_SCHEMA_PATH
-    ]
+    return [DEFAULT_SCHEMA_PATH.parent / name for name in AUTOMATIC_SQL_FILES]
 
 
 def apply_schema(engine: Engine, schema_path: Path = DEFAULT_SCHEMA_PATH) -> None:

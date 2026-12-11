@@ -66,5 +66,5 @@ def test_fred_secret_is_scoped_to_pipeline_step_and_actions_use_node24_releases(
         assert 'python scripts/run_pipeline.py' in scoped[0]['run']
     for filename in ('ci.yml','pipeline.yml'):
         content=(PROJECT_ROOT/'.github/workflows'/filename).read_text()
-        assert 'actions/checkout@v7.0.1' in content
-        assert 'actions/setup-python@v7.1.0' in content
+        assert 'actions/checkout@v7\n' in content
+        assert 'actions/setup-python@v7\n' in content

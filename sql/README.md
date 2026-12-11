@@ -75,5 +75,10 @@ JSON `warnings`, and generated `duration_seconds` to existing run logs. See
 `docs/pipeline.md` for transaction and status semantics.
 
 `03_analytics_views.sql` defines the five ordinary analytics views with CTEs and
-window functions. Default setup applies 01 → 02 → 03 and probes the views before
+window functions. An explicit allowlist applies 01 → 02 → 03 and probes the views before
 commit. See `docs/analytics.md` for exact columns, units, gaps and monthly coverage.
+
+`04_readonly_role.sql` is a manual administrator template, not a migration. The
+schema runner excludes it from default setup and rejects an explicit attempt to
+apply it. Review `docs/deployment.md` before running it manually with psql; no
+credentials or live privilege changes are included in automatic setup/tests.

@@ -1,0 +1,33 @@
+{
+  "verified_at": "2026-12-11T15:31:51.397945+05:30",
+  "hosted_status": {
+    "live_app": "https://indiaeffect.streamlit.app",
+    "app_and_pipeline": "verified and active",
+    "source": "project maintainer confirmation"
+  },
+  "pytest": {
+    "passed": 199,
+    "skipped": 0
+  },
+  "actionlint": {
+    "version": "1.7.12",
+    "result": "passed",
+    "files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/pipeline.yml"
+    ]
+  },
+  "actions": {
+    "checkout": "v7",
+    "setup-python": "v7",
+    "runtime": "node24"
+  },
+  "automatic_sql_files": [
+    "01_schema.sql",
+    "02_pipeline_logging.sql",
+    "03_analytics_views.sql"
+  ],
+  "manual_role_template": "sql/04_readonly_role.sql",
+  "manual_role_template_executed": false,
+  "live_role_password_or_privilege_changes": false
+}

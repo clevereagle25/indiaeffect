@@ -7,7 +7,7 @@ from indiaeffect.models import DataError, Series
 # Broad engineering sanity bounds, not statistical outlier estimates.
 BOUNDS = {"cpi": (Decimal("-20"), Decimal("50")), "gdp": (Decimal("-50"), Decimal("60")),
           "repo": (Decimal("0"), Decimal("30")), "fx": (Decimal("1"), Decimal("200"))}
-MAX_AGE_DAYS = {"cpi": 75, "gdp": 200, "repo": 14, "fx": 14}
+MAX_AGE_DAYS = {"cpi": 75, "gdp": 200, "repo": 75, "fx": 14}
 
 
 def validate(dataset: str, series: list[Series], as_of: date) -> tuple[str, ...]:

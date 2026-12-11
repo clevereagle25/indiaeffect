@@ -63,7 +63,7 @@ Every series in a dataset must pass before **any** metadata/observations are loa
 - Daily spacing over seven calendar days produces a warning, since the MVP has
   no verified market/holiday calendar. It is a heuristic, not proof of completeness.
 - Staleness thresholds are 75 days for monthly CPI, 200 days for quarterly GDP,
-  and 14 days for daily repo/FX, measured from period start. Source lag produces
+  75 days for repo, and 14 days for daily FX, measured from period start. Source lag produces
   warnings rather than rejecting otherwise valid historical data. Archived CPI
   segments have a required end instead of an inappropriate freshness check.
 
@@ -112,7 +112,7 @@ unique schema, sets its search path **within every transaction**, qualifies clea
 and checks that public application tables are unchanged. CI supplies PostgreSQL 16.
 Never use session-level schema state as isolation through a transaction pooler.
 
-`live_pipeline_verification.json` records two successful full live passes. It compares
+`verification/live_pipeline_verification.json` records two successful full live passes. It compares
 per-series counts, all stored values and update timestamps; the second pass must
 have zero changed rows and no duplicate keys. Overlapping base/reference series
 are counted independently and must remain labelled as such in the dashboard.

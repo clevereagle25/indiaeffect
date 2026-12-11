@@ -97,3 +97,20 @@ def test_default_setup_executes_all_scripts_and_probes_views(monkeypatch, tmp_pa
     assert [call.args[1] for call in execute.call_args_list] == ["bootstrap", "logging", "views"]
     for view in schema.ANALYTICS_VIEWS:
         assert any(view in call.args[0] for call in connection.exec_driver_sql.call_args_list)
+
+
+def test_manual_role_and_other_unreviewed_sql_are_excluded(monkeypatch,tmp_path):
+    for name in (*schema.AUTOMATIC_SQL_FILES,'04_readonly_role.sql','05_unreviewed.sql'):
+        (tmp_path/name).write_text('SELECT 1;')
+    bootstrap=tmp_path/'01_schema.sql'
+    monkeypatch.setattr(schema,'DEFAULT_SCHEMA_PATH',bootstrap)
+    assert [path.name for path in schema.schema_paths(bootstrap)]==list(schema.AUTOMATIC_SQL_FILES)
+
+
+def test_manual_role_file_is_rejected_before_any_database_access(tmp_path):
+    engine=MagicMock()
+    path=tmp_path/'04_readonly_role.sql'
+    path.write_text('CREATE ROLE must_not_be_executed;')
+    with pytest.raises(ValueError,match='manual administrator'):
+        schema.apply_schema(engine,path)
+    engine.begin.assert_not_called()

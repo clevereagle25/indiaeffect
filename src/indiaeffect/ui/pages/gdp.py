@@ -2,7 +2,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from indiaeffect import queries
-from indiaeffect.ui.common import COLORS, date_filter, load_frame, safe_page, series_labels, style_chart
+from indiaeffect.ui.common import COLORS, csv_download, date_filter, load_frame, safe_page, series_labels, style_chart
 
 
 @safe_page
@@ -27,6 +27,7 @@ def render() -> None:
     if filtered.empty:
         st.info("No observations for this GDP series in the selected range.")
         return
+    csv_download(filtered,"indiaeffect_gdp.csv","gdp_download")
     figure = go.Figure(go.Bar(x=filtered["observation_date"],y=filtered["gdp_yoy_growth_pct"],
                               name=labels[selected],marker_color=COLORS[1],
                               hovertemplate="%{x|%Y-%m} · %{y:.2f}%<extra></extra>"))
