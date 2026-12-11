@@ -20,12 +20,12 @@ def freshness_banner(health: pd.DataFrame) -> None:
     now = pd.Timestamp.now(tz="UTC")
     for row in health.itertuples():
         last = pd.to_datetime(row.last_successful_run_at,utc=True)
-        if row.latest_run_status != "success" or pd.isna(last) or now-last > pd.Timedelta(hours=24) or warnings_for(row.warnings):
+        if row.latest_run_status != "success" or pd.isna(last) or now-last > pd.Timedelta(days=6) or warnings_for(row.warnings):
             attention.append(str(row.dataset).upper())
     if attention:
         st.warning("Coverage or freshness needs attention: " + ", ".join(attention) + ". See Pipeline Health for details.")
     else:
-        st.success("All datasets completed successfully within 24 hours, with no recorded source warnings.")
+        st.success("All datasets completed successfully within six days, with no recorded source warnings.")
 
 
 @safe_page

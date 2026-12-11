@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "PyYAML"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

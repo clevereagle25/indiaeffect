@@ -99,3 +99,13 @@ def test_pipeline_failure_hides_raw_error_message(frames):
 
 def test_source_warning_redacts_credential_patterns():
     assert "private-secret" not in safe_warning("password=private-secret postgresql://user:private-secret@host/db")
+
+
+@pytest.mark.parametrize('age_days,warning',[(5,False),(7,True)])
+def test_freshness_banner_matches_scheduled_refresh_cadence(frames,age_days,warning):
+    frames['health']['last_successful_run_at']=pd.Timestamp.now(tz='UTC')-pd.Timedelta(days=age_days)
+    frames['health']['warnings']=[[] for _ in range(len(frames['health']))]
+    rendered=AppTest.from_string('from indiaeffect import queries\nfrom indiaeffect.ui.pages.overview import freshness_banner\nfreshness_banner(queries.pipeline_health())').run()
+    assert not rendered.exception
+    assert bool(rendered.warning)==warning
+    assert bool(rendered.success)==(not warning)

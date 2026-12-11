@@ -9,10 +9,10 @@ from psycopg import Error as PsycopgError
 
 from indiaeffect.config import load_settings
 from indiaeffect.db import build_engine
+from indiaeffect.paths import PROJECT_ROOT
 from indiaeffect.logging_config import configure_logging
 
 logger = logging.getLogger(__name__)
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCHEMA_PATH = PROJECT_ROOT / "sql" / "01_schema.sql"
 
 

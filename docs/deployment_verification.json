@@ -1,0 +1,26 @@
+{
+  "python": "3.14.0",
+  "regular_noneditable_install": true,
+  "requirements": "requirements.txt",
+  "imports_from_clean_site_packages": true,
+  "checkout_resources_resolved": true,
+  "live_overview_rendered": true,
+  "entrypoint": "src/indiaeffect/dashboard.py",
+  "branch": "main",
+  "imports_outside_checkout": true,
+  "full_pytest_passed": 157,
+  "workflow_yaml_parsing": "passed",
+  "workflow_semantic_validation": {
+    "tool": "actionlint",
+    "version": "1.7.12",
+    "files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/pipeline.yml"
+    ],
+    "official_release_checksum_verified": true,
+    "result": "passed",
+    "optional_shellcheck_pyflakes": "disabled; not installed"
+  },
+  "streamlit_cloud_deployed": false,
+  "github_hosted_workflow_execution_verified": false
+}

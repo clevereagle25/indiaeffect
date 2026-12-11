@@ -1,0 +1,2 @@
+# Install the local package normally (not editable); runtime deps live in pyproject.toml.
+.

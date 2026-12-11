@@ -1,90 +1,208 @@
 # Indiaeffect
 
-An automated India economic data pipeline and Streamlit dashboard, built as a
-Data Analyst / Data Engineer portfolio project.
+**An India economic data pipeline and analytics dashboard — from verified public
+sources to validated PostgreSQL data and interactive charts.**
 
-MVP indicators: **CPI inflation, GDP growth, repo rate, USD/INR**.
+[Live demo — deployment pending](#live-demo) ·
+[Deployment guide](docs/deployment.md) ·
+[Source verification](docs/data_sources.md) ·
+[GitHub Actions](https://github.com/clevereagle25/indiaeffect/actions)
 
-## Local setup
+## The problem
 
-Requires Python 3.11+ and PostgreSQL for future ingestion work.
+India's economic indicators are spread across providers, frequencies and base-year
+series. A chart can look convincing while silently mixing GDP bases, treating a
+stale policy rate as current, or drawing through missing inflation observations.
+
+Indiaeffect makes those decisions explicit. It ingests **CPI inflation, real GDP
+YoY growth, the RBI repo rate and USD/INR**, validates data before loading, preserves
+source/base identity, and serves a five-page dashboard from pre-computed SQL views.
+Built as a portfolio project for **Data Analyst / Data Engineer** roles.
+
+**Stack:** Python · pandas · requests · SQLAlchemy · PostgreSQL · SQL window
+functions · Streamlit · Plotly · GitHub Actions · pytest.
+
+## Live demo
+
+**Deployment pending.** The link below is an intentional placeholder, not a hosted
+application. Replace its target with the assigned Streamlit URL after deployment.
+
+[Live demo — add the deployed Streamlit URL](#live-demo)
+<!-- Replace #live-demo above with the actual Community Cloud URL after deployment. -->
+
+![Indiaeffect Overview with live PostgreSQL data](docs/dashboard_overview.png)
+
+The screenshot records the locally verified app; it is not a claim of hosted
+availability. Historical observations and upstream freshness vary by source.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["GitHub Actions<br/>scheduled + manual"] --> M["Apply SQL 01 → 02 → 03"]
+    M --> E["Python extraction<br/>timeouts · retries · pagination"]
+    S["MoSPI · BIS · FRED<br/>verified APIs / CSV"] --> E
+    E --> V{"Validation gate"}
+    V -->|valid| L["Atomic PostgreSQL upserts"]
+    V -->|invalid| R["Pipeline run log<br/>status · rows · duration · warnings"]
+    L --> D["Series catalogue + observations"]
+    L --> R
+    D --> Q["Five SQL analytics views<br/>CTEs · LAG · rolling AVG"]
+    R --> Q
+    Q --> C["Read-only SQLAlchemy queries<br/>one-hour data cache"]
+    C --> U["Streamlit + Plotly<br/>five dashboard pages"]
+```
+
+The scheduled workflow is implemented in this repository. Its first GitHub-hosted
+execution and Community Cloud publication still require the setup in the
+[deployment guide](docs/deployment.md).
+
+## Verified data sources
+
+Requests and fields were checked against provider documentation and live responses
+on 10–11 December 2026. Full coverage details and reproducible URLs are in
+[`docs/data_sources.md`](docs/data_sources.md).
+
+| Indicator | Provider / exact example request | Frequency | Authentication / caveat |
+|---|---|---|---|
+| CPI inflation | [MoSPI historical headline CPI](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&year=2012&state_code=99&sector_code=3&group_code=0&subgroup_code=0.99&limit=100), [current base](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2024&year=2026&month_code=10&state_code=1&sector_code=3&division_code=0&limit=10) | Monthly | Guest API access; Back/Current filters disambiguate history; bases and unavailable months remain separate |
+| Real GDP YoY | [MoSPI quarterly levels](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&base_year=2011-12&frequency_code=Quarterly&year=2011-12,2012-13&limit=10), [independent FRED reference](https://fred.stlouisfed.org/graph/fredgraph.csv?id=NGDPRNSAXDCINQ&cosd=2011-01-01) | Quarterly | Keyless verified requests; growth computed from same-series real levels with a full year of warmup |
+| RBI repo rate | [BIS `WS_CBPOL/D.IN`](https://stats.bis.org/api/v1/data/WS_CBPOL/D.IN?startPeriod=2012-01-01&format=csvfile) | Daily | No key for tested SDMX CSV; source lag is exposed as a warning |
+| USD/INR | [FRED `DEXINUS`](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXINUS&cosd=2012-01-01) | Daily | Keyless CSV download; INR per USD, Federal Reserve H.10 noon rate; not a live trading quote |
+
+The keyless FRED downloads are distinct from its documented API, which requires an
+API key. No RBI DBIE scraping or paid data service is used. Free access does not
+remove provider attribution/licensing requirements.
+
+## Run locally
+
+Use **Python 3.14** to match the verified runtime and deployment setting. PostgreSQL
+14+ is required; CI uses PostgreSQL 16. Commands below run from the repository root.
 
 ```sh
-python3 -m venv .venv
+git clone https://github.com/clevereagle25/indiaeffect.git
+cd indiaeffect
+python3.14 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your own local database credentials.
-python -m pytest -q
+```
+
+Edit `.env` with a real PostgreSQL URL; the database must already exist:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
+LOG_LEVEL=INFO
+```
+
+Use the SSL options appropriate to your provider/local server. Do not commit `.env`
+or `.streamlit/secrets.toml`.
+
+```sh
+python scripts/apply_schema.py
+python scripts/run_pipeline.py
 python -m streamlit run src/indiaeffect/dashboard.py
 ```
 
-Never commit `.env` or real credentials. `load_settings()` reads `.env` relative
-to the working directory; exported environment variables take precedence.
-Run commands from the project root. The dashboard requires PostgreSQL with the
-five analytics views applied and populated by ingestion.
+For one dataset: `python scripts/run_pipeline.py --dataset gdp`
+(other choices: `cpi`, `repo`, `fx`). `requirements.txt` performs a regular package
+install; no editable install or `PYTHONPATH` adjustment is needed.
 
-## Structure
+## Dashboard and SQL analytics
 
-- `src/indiaeffect/`: installable package; configuration, logging, database helpers,
-  and dashboard entry point.
-- `tests/`: offline checks and isolated live PostgreSQL integration tests.
-- `sql/`: PostgreSQL bootstrap schema and analytical-view conventions.
-- `.github/workflows/ci.yml`: automated tests on pushes and pull requests.
+| Page | What it shows | View |
+|---|---|---|
+| Overview | Latest values, deltas, observation dates, sources and freshness banner | `vw_latest_kpis`, `vw_pipeline_health` |
+| Inflation | Monthly inflation and complete 12-month average with base/date filters | `vw_cpi_analytics` |
+| GDP | Quarterly YoY growth with explicit MoSPI-base or FRED selection | `vw_gdp_analytics` |
+| Monetary & FX | Monthly repo, ex-post real policy rate, USD/INR average and YoY movement | `vw_monetary_monthly` |
+| Pipeline Health | Latest attempt, last success, processed/changed rows, durations and warnings | `vw_pipeline_health` |
 
-## Milestones
+Streamlit reads **only these five views** in read-only transactions. Window math
+lives in PostgreSQL; UI interactions filter cached results rather than repeatedly
+querying the database. Detailed contracts: [analytics](docs/analytics.md),
+[pipeline](docs/pipeline.md), [dashboard](docs/dashboard.md).
 
-1. Foundation: package, virtual environment, dependencies, configuration, logging,
-   database helpers, dashboard shell, tests, and CI.
-2. Source verification and PostgreSQL schema: source contracts/caveats, normalized
-   series and observations, run logging, transactional setup, and live tests.
-3. Implement indicator ingestion with validation, idempotent loading, and tests;
-   then analytical SQL views, scheduled ingestion, and populated dashboard charts.
+## Engineering decisions and challenges
 
-## Source verification and database setup
+- **Base-year separation:** preserve MoSPI CPI/GDP bases and the FRED GDP reference
+  as independent series. GDP YoY uses the same quarter a year earlier, never
+  cross-base levels or a positional shift across a missing quarter.
+- **Idempotent loading:** a unique `(indicator_id, period_start)` key and bound
+  `ON CONFLICT` upserts update changed observations only. Unchanged reruns preserve
+  both values and update timestamps; no revision-history table is claimed.
+- **Validation blocks loading:** reject invalid dates, duplicates, null/nonfinite
+  values, implausible bounds and unexpected monthly/quarterly gaps before any
+  dataset rows are written. A load failure rolls back the entire dataset while
+  a separate transaction records its failure reason.
+- **Missing data stays visible:** June–December 2013 published CPI inflation is
+  unavailable in the checked API; source-marked April/May 2020 null inflation is
+  omitted with warnings. No interpolation or hidden base linking fills these gaps.
+- **View-backed caching:** SQL CTEs/window functions compute analytics; the query
+  layer allowlists views, binds filter values, caches for 3,600 seconds, and keeps
+  cache namespaces separate across configured databases.
+- **Connection-pool isolation:** application and fixture schemas use transaction-local
+  search paths. Integration tests guard cleanup and verify application tables are
+  unchanged, including with a transaction pooler.
+- **Operational clarity:** a successful run can still contain stale source data.
+  Warnings are persisted and displayed; credentials and raw driver tracebacks are
+  excluded from workflow/UI errors.
 
-See [verified source requests and caveats](docs/data_sources.md) and the
-[PostgreSQL model and upsert contract](sql/README.md).
-After configuring `.env`, apply the schema idempotently:
+## Scheduling and deployment
+
+`.github/workflows/pipeline.yml` supports manual dispatch and the requested
+`0 2 */5 * *` schedule: **07:30 IST** on days 1, 6, 11, 16, 21, 26 and 31 where
+present. This resets each month rather than guaranteeing exactly 120 hours.
+Set the GitHub Actions repository secret `DATABASE_URL`, push to the default branch,
+and perform a manual run before relying on the schedule.
+
+Community Cloud settings: branch **`main`**, entrypoint
+**`src/indiaeffect/dashboard.py`**, Python **3.14**, and a top-level `DATABASE_URL`
+TOML secret. See [exact deployment steps](docs/deployment.md).
+
+## Tests and evidence
 
 ```sh
-.venv/bin/python scripts/apply_schema.py
+python -m pip install ".[dev]"
+python -m pytest -q
 ```
 
-The database must already exist. The command verifies live connectivity and
-applies DDL atomically; a failure returns a nonzero exit code. Integration tests
-require an explicitly exported `TEST_DATABASE_URL`; CI provides PostgreSQL 16.
+Offline tests cover parsing, source contracts, validation, query safety/caching,
+configuration and AppTest rendering. CI provides disposable PostgreSQL for SQL
+math, constraints, rollback, logging and idempotency tests. Optional live-view/page
+checks require explicitly configured test URLs; see the deployment guide.
 
-## Run ingestion
+Verified local evidence, with no claimed hosted execution:
 
-```sh
-.venv/bin/python scripts/run_pipeline.py
-.venv/bin/python scripts/run_pipeline.py --dataset cpi
+- **157 tests passed** with PostgreSQL and live dashboard checks enabled; both
+  workflow files passed YAML parsing and actionlint validation.
+
+- **8,057 observations / eight labelled series**; a second full pipeline pass
+  changed zero rows and preserved value/update-time fingerprints.
+- **Five analytics views** returned nonempty live data.
+- **Five dashboard pages** rendered live data; reruns across pages used five cached
+  SELECTs total, one per view.
+- **Regular clean installation** imported from fresh `site-packages` and rendered
+  the live Overview without relying on the development editable installation.
+
+Receipts: [pipeline](docs/live_pipeline_verification.json),
+[analytics](docs/live_analytics_verification.json),
+[dashboard](docs/live_dashboard_verification.json),
+[deployment readiness](docs/deployment_verification.json).
+
+## Project layout
+
+```text
+src/indiaeffect/     Typed extraction, validation, loading, queries and UI modules
+scripts/            Schema application and pipeline CLI entrypoints
+sql/                Ordered PostgreSQL schema, logging migration and analytics views
+tests/              Offline, PostgreSQL and Streamlit AppTest coverage
+.github/workflows/  CI tests and scheduled/manual ingestion
+.streamlit/         Theme, safe error settings and secrets template
+docs/               Source contracts, deployment guide, verification and resume bullets
 ```
 
-See [pipeline behavior and validation policy](docs/pipeline.md) for source segments,
-known historical gaps, upsert semantics, warnings, and run-log queries. GDP bases
-and the FRED reference remain separate series. A successful rerun changes no rows
-unless source values change. The dashboard reads the five analytics views; scheduled refreshes and cloud
-deployment are future milestones.
-
-## SQL analytics
-
-The [analytics contract](docs/analytics.md) documents five pre-computed PostgreSQL
-views for latest KPIs, CPI, GDP, monthly monetary alignment, and pipeline health.
-`python scripts/apply_schema.py` applies them after the schema/logging migrations.
-The views preserve source/base identities and leave invalid/missing comparisons
-null. Streamlit can query these views directly for the next dashboard milestone.
-
-## Dashboard
-
-```sh
-.venv/bin/python -m streamlit run src/indiaeffect/dashboard.py
-```
-
-Five pages cover Overview, Inflation, GDP, Monetary & FX, and Pipeline Health.
-See [dashboard configuration, caching, and tests](docs/dashboard.md), including
-`.env`/environment and Streamlit secrets support. Each data query reads an approved
-analytics view in a read-only transaction and caches its result for one hour.
-
-![Indiaeffect dashboard Overview](docs/dashboard_overview.png)
+MVP scope is deliberately limited to four indicators. Scheduled workflow execution
+and hosted deployment need account configuration; rate limits, upstream revisions,
+source staleness, partial months, unfrozen dependencies and the absence of revision
+history remain documented limitations. [Resume bullets](docs/resume_bullets.md).

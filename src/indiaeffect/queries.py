@@ -13,9 +13,9 @@ from sqlalchemy import Engine, text
 
 from indiaeffect.config import Settings
 from indiaeffect.db import build_engine
+from indiaeffect.paths import PROJECT_ROOT
 
 logger = logging.getLogger(__name__)
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 VIEW_SPECS = {
     "latest": ("vw_latest_kpis", "observation_date", "series_code"),
     "cpi": ("vw_cpi_analytics", "observation_date", "series_code"),

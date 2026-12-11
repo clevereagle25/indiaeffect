@@ -48,8 +48,8 @@ indicator family with its own name/source. No other series is substituted into
 historical charts or economic calculations.
 
 Dates in pipeline status tables are shown in Asia/Kolkata time. The banner flags
-non-success status, no successful run, a success older than 24 hours, or persisted
-warnings. That 24-hour threshold is a dashboard operational policy; a recent
+non-success status, no successful run, a success older than six days, or persisted
+warnings. That six-day threshold (five-day schedule plus one-day grace) is a dashboard operational policy; a recent
 successful run does not imply the upstream economic observations are current.
 
 ## Query/cache boundary
