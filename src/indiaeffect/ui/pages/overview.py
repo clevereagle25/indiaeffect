@@ -131,4 +131,6 @@ def render() -> None:
     st.caption("Deltas compare the prior published period. pp = percentage points. GDP values are year-on-year growth; base and provider are preserved.")
     render_trends()
     with st.expander("Latest observations across all series"):
-        st.dataframe(frame[["name","latest_value","unit","observation_date","source"]],hide_index=True,width="stretch")
+        latest = frame.sort_values(["observation_date", "name", "series_code"],
+                                   ascending=[False, True, True], na_position="last")
+        st.dataframe(latest[["name","latest_value","unit","observation_date","source"]],hide_index=True,width="stretch")

@@ -121,6 +121,10 @@ querying the database. Detailed contracts: [analytics](docs/analytics.md),
 
 ## Engineering decisions and challenges
 
+- **Repo source trade-off:** ingest the RBI overnight repo rate from the official
+  BIS API rather than scraping RBI's DBIE web portal, keeping scheduled GitHub
+  Actions runs reliable and avoiding brittle scraping. Upstream BIS publication
+  lags remain visible through exact observation dates and Pipeline Health.
 - **Base-year separation:** preserve MoSPI CPI/GDP bases and the FRED GDP reference
   as independent series. GDP YoY uses the same quarter a year earlier, never
   cross-base levels or a positional shift across a missing quarter.

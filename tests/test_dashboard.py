@@ -251,3 +251,25 @@ def test_overview_keeps_kpis_when_trend_views_are_empty(frames):
     rendered=app('overview')
     assert not rendered.exception and not rendered.error
     assert len(rendered.metric)==4 and len(rendered.get('plotly_chart'))==4
+
+
+def test_latest_observations_table_is_newest_first_with_deterministic_ties(frames):
+    frame=frames['latest'].copy()
+    frame['observation_date']=[date(2013,5,1),date(2026,7,1),date(2026,10,19),date(2026,10,19)]
+    frame['name']=['Historical CPI','GDP','Zulu repo','Alpha FX']
+    original=frame.copy(deep=True)
+    frames['latest']=frame
+    rendered=app('overview')
+    assert not rendered.exception and not rendered.error
+    table=rendered.dataframe[0].value
+    assert pd.to_datetime(table['observation_date']).is_monotonic_decreasing
+    assert table['name'].tolist()==['Alpha FX','Zulu repo','GDP','Historical CPI']
+    pd.testing.assert_frame_equal(frames['latest'],original)
+
+
+def test_monetary_caption_explains_bis_release_lag(frames):
+    rendered=app('monetary')
+    assert not rendered.exception and not rendered.error
+    assert any('latest official BIS release' in caption.value
+               and 'RBI DBIE' in caption.value
+               and 'publication lag' in caption.value for caption in rendered.caption)

@@ -48,6 +48,7 @@ def render() -> None:
         if not group.empty:
             line_trace(figure,group,"month_start","real_policy_rate_pct","Real policy · "+labels.get(code,str(code)),COLORS[(index+1)%len(COLORS)])
     st.subheader("Policy rates")
+    st.caption("Repo data tracks the latest official BIS release, not a live RBI DBIE scrape. Very recent RBI policy announcements may appear with an upstream publication lag.")
     st.plotly_chart(style_chart(figure,"Rate (%)"),key="policy_chart",width="stretch")
     st.caption("Real policy rate = monthly last-published repo rate minus same-month CPI inflation. This is an approximate ex-post measure; missing overlaps stay blank.")
     left,right = st.columns(2)
