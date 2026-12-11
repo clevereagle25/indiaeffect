@@ -1,0 +1,52 @@
+"""Monthly policy rates and FX using only the aligned SQL-view fields."""
+import plotly.graph_objects as go
+import streamlit as st
+from indiaeffect import queries
+from indiaeffect.ui.common import COLORS, date_filter, line_trace, load_frame, safe_page, style_chart
+
+
+@safe_page
+def render() -> None:
+    st.title("Monetary & FX")
+    st.caption("Policy rates, inflation-adjusted policy rates and the rupee against the dollar.")
+    frame = load_frame(queries.monetary_monthly)
+    if frame is None:
+        return
+    if frame.empty:
+        st.info("No monthly monetary or FX observations are available yet.")
+        return
+    codes = list(frame["cpi_series_code"].dropna().unique())
+    labels = {str(row.cpi_series_code): f"CPI {row.cpi_base_year} · {str(row.cpi_series_segment).title()}"
+              for row in frame.dropna(subset=["cpi_series_code"])[["cpi_series_code","cpi_base_year","cpi_series_segment"]].drop_duplicates().itertuples()}
+    basis = st.selectbox("CPI basis for the real policy rate",["All bases separately",*codes],
+                         format_func=lambda code: labels.get(code,code),key="monetary_basis")
+    filtered = date_filter(frame,"month_start","monetary")
+    if filtered is None:
+        return
+    monthly = filtered.drop_duplicates("month_start").sort_values("month_start")
+    figure = go.Figure()
+    line_trace(figure,monthly,"month_start","repo_rate_pct","Repo · last published in month",COLORS[0])
+    for index,code in enumerate(codes):
+        if basis != "All bases separately" and basis != code:
+            continue
+        group = filtered.loc[filtered["cpi_series_code"] == code]
+        if not group.empty:
+            line_trace(figure,group,"month_start","real_policy_rate_pct","Real policy · "+labels.get(code,str(code)),COLORS[(index+1)%len(COLORS)])
+    st.subheader("Policy rates")
+    st.plotly_chart(style_chart(figure,"Rate (%)"),key="policy_chart",width="stretch")
+    st.caption("Real policy rate = monthly last-published repo rate minus same-month CPI inflation. This is an approximate ex-post measure; missing overlaps stay blank.")
+    left,right = st.columns(2)
+    with left:
+        st.subheader("USD / INR")
+        fx = go.Figure()
+        line_trace(fx,monthly,"month_start","usd_inr_monthly_avg","Monthly average",COLORS[1])
+        st.plotly_chart(style_chart(fx,"INR per USD"),key="fx_chart",width="stretch")
+    with right:
+        st.subheader("Rupee movement, year on year")
+        yoy = go.Figure()
+        line_trace(yoy,monthly,"month_start","usd_inr_yoy_pct","USD/INR YoY change",COLORS[2])
+        st.plotly_chart(style_chart(yoy,"Change (%)"),key="fx_yoy_chart",width="stretch")
+    st.caption("FX averages use published daily observations only. Positive USD/INR growth means more rupees per dollar. Repo: BIS/RBI. FX: Federal Reserve H.10 via FRED.")
+    st.warning("Months may be partial, especially the current month or the final month of a stale feed. Check the coverage dates and Pipeline Health before comparing periods.")
+    with st.expander("Monthly coverage"):
+        st.dataframe(monthly[["month_start","repo_observation_date","repo_observation_count","fx_last_observation_date","fx_observation_count","is_current_month"]],hide_index=True,width="stretch")

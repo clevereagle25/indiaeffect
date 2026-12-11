@@ -9,7 +9,7 @@ description = "An India economic data pipeline and dashboard."
 requires-python = ">=3.11"
 dependencies = [
     "pandas", "requests", "SQLAlchemy", "psycopg[binary]",
-    "python-dotenv", "streamlit",
+    "python-dotenv", "streamlit", "plotly",
 ]
 
 [project.optional-dependencies]

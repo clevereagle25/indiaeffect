@@ -21,7 +21,8 @@ python -m streamlit run src/indiaeffect/dashboard.py
 
 Never commit `.env` or real credentials. `load_settings()` reads `.env` relative
 to the working directory; exported environment variables take precedence.
-Run commands from the project root. The dashboard shell needs no database.
+Run commands from the project root. The dashboard requires PostgreSQL with the
+five analytics views applied and populated by ingestion.
 
 ## Structure
 
@@ -64,8 +65,8 @@ require an explicitly exported `TEST_DATABASE_URL`; CI provides PostgreSQL 16.
 See [pipeline behavior and validation policy](docs/pipeline.md) for source segments,
 known historical gaps, upsert semantics, warnings, and run-log queries. GDP bases
 and the FRED reference remain separate series. A successful rerun changes no rows
-unless source values change. The dashboard is still a placeholder; scheduled
-refreshes and populated dashboard views are future milestones.
+unless source values change. The dashboard reads the five analytics views; scheduled refreshes and cloud
+deployment are future milestones.
 
 ## SQL analytics
 
@@ -74,3 +75,16 @@ views for latest KPIs, CPI, GDP, monthly monetary alignment, and pipeline health
 `python scripts/apply_schema.py` applies them after the schema/logging migrations.
 The views preserve source/base identities and leave invalid/missing comparisons
 null. Streamlit can query these views directly for the next dashboard milestone.
+
+## Dashboard
+
+```sh
+.venv/bin/python -m streamlit run src/indiaeffect/dashboard.py
+```
+
+Five pages cover Overview, Inflation, GDP, Monetary & FX, and Pipeline Health.
+See [dashboard configuration, caching, and tests](docs/dashboard.md), including
+`.env`/environment and Streamlit secrets support. Each data query reads an approved
+analytics view in a read-only transaction and caches its result for one hour.
+
+![Indiaeffect dashboard Overview](docs/dashboard_overview.png)

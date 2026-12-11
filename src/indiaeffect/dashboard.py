@@ -1,14 +1,25 @@
-"""Streamlit entry point for the MVP dashboard."""
+"""Multi-page Streamlit dashboard backed exclusively by the analytics views."""
 import streamlit as st
+from indiaeffect.ui.pages import gdp, health, inflation, monetary, overview
 
 
 def main() -> None:
-    st.set_page_config(page_title="Indiaeffect", page_icon="🇮🇳", layout="wide")
-    st.title("Indiaeffect")
-    st.caption("India economic indicators · portfolio project")
-    st.info("Pipeline setup is in progress. No economic observations have been loaded.")
-    for column, label in zip(st.columns(4), ("CPI inflation", "GDP growth", "Repo rate", "USD/INR")):
-        column.metric(label, "Pending data")
+    st.set_page_config(page_title="Indiaeffect",page_icon="🇮🇳",layout="wide")
+    with st.sidebar:
+        st.title("Indiaeffect")
+        st.caption("India, in indicators.")
+    page = st.navigation([
+        st.Page(overview.render,title="Overview",icon="🏠",default=True,url_path="overview"),
+        st.Page(inflation.render,title="Inflation",icon="📈",url_path="inflation"),
+        st.Page(gdp.render,title="GDP",icon="📊",url_path="gdp"),
+        st.Page(monetary.render,title="Monetary & FX",icon="💱",url_path="monetary"),
+        st.Page(health.render,title="Pipeline Health",icon="🩺",url_path="health"),
+    ])
+    with st.sidebar:
+        st.divider()
+        st.caption("Published economic data · cached hourly")
+        st.caption("Portfolio project · Python / PostgreSQL / Streamlit")
+    page.run()
 
 
 if __name__ == "__main__":
