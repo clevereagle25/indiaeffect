@@ -1,7 +1,6 @@
 """Receipt locations and manual least-privilege template safety contracts."""
 import json
 import re
-from pathlib import Path
 
 from indiaeffect.paths import PROJECT_ROOT
 from indiaeffect.schema import ANALYTICS_VIEWS

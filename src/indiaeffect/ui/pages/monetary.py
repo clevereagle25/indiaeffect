@@ -1,4 +1,6 @@
 """Monthly policy rates and FX using only the aligned SQL-view fields."""
+from __future__ import annotations
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from indiaeffect import queries
