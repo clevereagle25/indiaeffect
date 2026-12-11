@@ -123,3 +123,8 @@ USD/INR 3,732). The second full pass changed zero rows and preserved all value
 and update-time fingerprints. Both passes' four run records include durations
 and warnings. Bounds/malformed-input tests confirm failed validation writes no
 indicator rows and commits a failure reason to the run table.
+
+FRED transport now prefers the official JSON API whenever `FRED_API_KEY` is
+configured in the environment or CLI-loaded `.env`. It uses 5/20-second connect/read
+inactivity limits and two retries; keyless CSV remains the unconfigured fallback.
+Both transports feed the same GDP/FX transforms. See `deployment.md` for details.

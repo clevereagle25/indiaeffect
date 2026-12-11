@@ -1,6 +1,8 @@
 """HTTP and parsing helpers for the documented source contracts."""
 import csv
 import io
+import logging
+import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -12,16 +14,46 @@ from urllib3.util.retry import Retry
 from indiaeffect.models import DataError
 
 
+class BoundedFredRetry(Retry):
+    """Respect rate-limit headers without sleeping for unbounded provider delays."""
+    def get_retry_after(self, response: Any) -> float | None:
+        delay = super().get_retry_after(response)
+        return min(delay, 10) if delay is not None else None
+
+
+class RedactFredKey(logging.Filter):
+    """urllib3 retry/debug messages can include query strings containing API keys."""
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        redacted = re.sub(r"(?i)(api_key(?:=|%3D))[^&\s]+", r"\1[REDACTED]", message)
+        if redacted != message:
+            record.msg, record.args = redacted, ()
+        return True
+
+
+_FRED_KEY_FILTER = RedactFredKey()
+
+
 class HttpClient:
     def __init__(self) -> None:
         self.session = requests.Session()
         retry = Retry(total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504),
                       allowed_methods=frozenset({"GET"}), respect_retry_after_header=True)
         self.session.mount("https://", HTTPAdapter(max_retries=retry))
+        fred_retry = BoundedFredRetry(total=2, connect=2, read=2, status=2, other=0,
+            backoff_factor=1, backoff_max=5, status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset({"GET"}), respect_retry_after_header=True, raise_on_status=False)
+        for host in ("https://api.stlouisfed.org/", "https://fred.stlouisfed.org/"):
+            self.session.mount(host, HTTPAdapter(max_retries=fred_retry))
+        for name in ("urllib3.connectionpool", "urllib3.util.retry"):
+            logger = logging.getLogger(name)
+            if _FRED_KEY_FILTER not in logger.filters:
+                logger.addFilter(_FRED_KEY_FILTER)
         self.session.headers["User-Agent"] = "Indiaeffect/0.1 portfolio data pipeline"
 
-    def get(self, url: str, params: dict[str, Any] | None = None) -> requests.Response:
-        response = self.session.get(url, params=params, timeout=(10, 60))
+    def get(self, url: str, params: dict[str, Any] | None = None,
+            *, timeout: tuple[float, float] = (10, 60)) -> requests.Response:
+        response = self.session.get(url, params=params, timeout=timeout)
         response.raise_for_status()
         return response
 

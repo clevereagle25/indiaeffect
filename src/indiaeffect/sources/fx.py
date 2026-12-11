@@ -1,9 +1,9 @@
 """FRED H.10 INR per USD daily observations."""
 from datetime import date
 from indiaeffect.models import DataError, Observation, Series
-from indiaeffect.sources.common import HttpClient, csv_records, iso_date, number
+from indiaeffect.sources.common import HttpClient, iso_date, number
+from indiaeffect.sources.fred import fetch_records
 
-URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
 
 def transform(rows: list[dict[str, str]]) -> Series:
@@ -23,4 +23,4 @@ def transform(rows: list[dict[str, str]]) -> Series:
 
 
 def extract(client: HttpClient, as_of: date) -> list[Series]:
-    return [transform(csv_records(client.get(URL, {"id": "DEXINUS", "cosd": "2012-01-01"}), {"observation_date", "DEXINUS"}))]
+    return [transform(fetch_records(client, "DEXINUS", "2012-01-01"))]

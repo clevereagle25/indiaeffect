@@ -70,8 +70,9 @@ on 10–11 December 2026. Full coverage details and reproducible URLs are in
 | RBI repo rate | [BIS `WS_CBPOL/D.IN`](https://stats.bis.org/api/v1/data/WS_CBPOL/D.IN?startPeriod=2012-01-01&format=csvfile) | Daily | No key for tested SDMX CSV; source lag is exposed as a warning |
 | USD/INR | [FRED `DEXINUS`](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXINUS&cosd=2012-01-01) | Daily | Keyless CSV download; INR per USD, Federal Reserve H.10 noon rate; not a live trading quote |
 
-The keyless FRED downloads are distinct from its documented API, which requires an
-API key. No RBI DBIE scraping or paid data service is used. Free access does not
+FRED ingestion prefers its official JSON API when `FRED_API_KEY` is configured;
+otherwise it uses the keyless CSV downloads listed above. Configure the key as a
+GitHub Actions secret for cloud ingestion (see the deployment guide). No RBI DBIE scraping or paid data service is used. Free access does not
 remove provider attribution/licensing requirements.
 
 ## Run locally

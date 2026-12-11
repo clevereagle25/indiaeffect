@@ -53,3 +53,18 @@ def test_scheduled_workflow_secret_and_failure_contracts():
 def test_workflow_yaml_is_a_mapping_with_jobs(filename):
     result=yaml.load((PROJECT_ROOT/'.github/workflows'/filename).read_text(),Loader=yaml.BaseLoader)
     assert isinstance(result,dict) and result['jobs'] and result['on']
+
+
+def test_fred_secret_is_scoped_to_pipeline_step_and_actions_use_node24_releases():
+    workflow=yaml.load((PROJECT_ROOT/'.github/workflows/pipeline.yml').read_text(),Loader=yaml.BaseLoader)
+    assert 'FRED_API_KEY' not in workflow.get('env',{})
+    for job in workflow['jobs'].values():
+        assert 'FRED_API_KEY' not in job.get('env',{})
+        scoped=[step for step in job['steps'] if 'FRED_API_KEY' in step.get('env',{})]
+        assert len(scoped)==1
+        assert scoped[0]['env']['FRED_API_KEY']=='${{ secrets.FRED_API_KEY }}'
+        assert 'python scripts/run_pipeline.py' in scoped[0]['run']
+    for filename in ('ci.yml','pipeline.yml'):
+        content=(PROJECT_ROOT/'.github/workflows'/filename).read_text()
+        assert 'actions/checkout@v7.0.1' in content
+        assert 'actions/setup-python@v7.1.0' in content

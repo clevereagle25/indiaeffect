@@ -1,8 +1,9 @@
 # Deployment and scheduled refreshes
 
 Status: configuration is ready and a clean regular package installation has been
-verified locally. A hosted Streamlit demo and a successful GitHub-hosted scheduled
-run have **not** been verified. No account settings or repository secrets were
+verified locally. A hosted Streamlit demo has **not** been verified. A GitHub-hosted run was
+reported to succeed for CPI/repo and fail for GDP/FX on the keyless FRED CSV
+transport; the JSON API update still needs a new GitHub-hosted run. No account settings or repository secrets were
 changed by this milestone. The README demo link intentionally remains a placeholder.
 
 ## Exact Streamlit Community Cloud settings
@@ -105,6 +106,59 @@ workflow**, select `main`, and start the manual run. GitHub requires the workflo
 file on the default branch for normal schedule/manual availability. Repository
 Actions must be enabled; GitHub may disable inactive public-repository schedules.
 
+### FRED API key for cloud ingestion
+
+Create a free registered key through [FRED API keys](https://fred.stlouisfed.org/docs/api/api_key.html).
+Add a second GitHub Actions **repository secret**, named **`FRED_API_KEY`**, whose
+value is the key alone (no TOML assignment or surrounding quotes). The workflow
+passes it **only to Run all indicators**, not to checkout, dependency installation,
+secret validation, schema setup, or the dashboard. For local ingestion, add:
+
+```dotenv
+FRED_API_KEY=YOUR_REGISTERED_FRED_API_KEY
+```
+
+An exported value takes precedence over `.env`, as with other CLI configuration.
+`load_settings()` loads `.env` before provider extraction. Streamlit does not fetch
+FRED data and does not need this key in its Community Cloud secrets.
+
+Both GDP's independent `NGDPRNSAXDCINQ` reference and USD/INR `DEXINUS` use the
+shared adapter in `src/indiaeffect/sources/fred.py`:
+
+- With a nonblank key: GET `https://api.stlouisfed.org/fred/series/observations`
+  with `file_type=json`, the existing `series_id`/start date, ascending order and
+  `limit`/`offset` pagination. Validate response metadata and normalize documented
+  `observations[].date`/`value` fields into the existing transforms. No new GDP
+  growth calculation, source identity or base selection is introduced.
+- Without a key: preserve the existing keyless `fredgraph.csv` downloads. They
+  may fail from GitHub-hosted/cloud addresses; the reported failure does not by
+  itself prove the provider blocked an IP. A key is recommended for cloud runs.
+- A configured but invalid key/API error fails the dataset explicitly; it never
+  silently falls back to CSV. HTTP 400/401/403 are not retried. Missing FX `.`
+  observations remain missing; GDP level gaps still fail validation.
+- Both FRED hosts use **5-second connect / 20-second read-inactivity timeouts**,
+  **at most two retries** (three attempts), transient 429/500/502/503/504 handling,
+  exponential backoff capped at 5 seconds, and Retry-After waits capped at 10 seconds.
+  These are per-attempt inactivity limits, not a strict end-to-end deadline.
+  MoSPI/BIS retain their existing transport policy.
+- Request keys/URLs/provider bodies are excluded from domain errors and pipeline
+  logs. urllib3 retry/debug messages redact `api_key` query values as well.
+
+Official contract: [FRED observations API](https://fred.stlouisfed.org/docs/api/fred/series_observations.html).
+After adding the GitHub secret, push the change and manually rerun the workflow;
+confirm both `gdp` and `fx` succeed and report `transport=official JSON API`.
+
+### GitHub action runtimes
+
+Both workflows pin the latest releases verified for this update:
+[`actions/checkout@v7.0.1`](https://github.com/actions/checkout/releases/tag/v7.0.1)
+and [`actions/setup-python@v7.1.0`](https://github.com/actions/setup-python/releases/tag/v7.1.0).
+Their official `action.yml` files declare `runs.using: node24`
+([checkout](https://github.com/actions/checkout/blob/v7.0.1/action.yml),
+[setup-python](https://github.com/actions/setup-python/blob/v7.1.0/action.yml)).
+The jobs use GitHub-hosted `ubuntu-latest` runners. These updates remove the old
+Node 20 action runtimes; they do not change the application's Python version.
+
 ### Failures and observability
 
 An absent secret, failed schema application, or any failed dataset causes a nonzero
@@ -143,3 +197,13 @@ v1.7.12**, downloaded from its official release and verified against the publish
 SHA-256 checksum. Shellcheck/Pyflakes integration is disabled when those optional
 binaries are absent; YAML, GitHub expressions, step/job schemas and workflow
 semantics are still checked. [Official validator release](https://github.com/rhysd/actionlint/releases/tag/v1.7.12).
+
+### Local FRED JSON verification
+
+Authenticated GDP and FX ingestion completed successfully using `.env` and the
+configured PostgreSQL database: GDP processed 126 observations and FX processed
+3,732, with zero inserted/changed rows in either dataset. Two JSON API calls and
+zero CSV calls were observed. The full live-enabled pytest suite passed all
+173 tests with no skips. See `fred_api_verification.json` for run IDs/durations.
+The updated workflow still requires a GitHub-hosted manual rerun to verify the
+cloud environment; local success does not establish that cloud result.

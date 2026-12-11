@@ -18,9 +18,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.14"
           cache: pip
@@ -48,6 +48,7 @@ jobs:
       - name: Run all indicators
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           if ! python scripts/run_pipeline.py; then
             echo "::error::Economic data pipeline failed. Review the sanitized dataset logs and pipeline health records."

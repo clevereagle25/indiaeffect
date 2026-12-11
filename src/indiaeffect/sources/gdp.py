@@ -4,10 +4,10 @@ from decimal import Decimal
 from typing import Any
 
 from indiaeffect.models import DataError, Observation, Series
-from indiaeffect.sources.common import HttpClient, csv_records, iso_date, mospi_records, number
+from indiaeffect.sources.common import HttpClient, iso_date, mospi_records, number
+from indiaeffect.sources.fred import fetch_records
 
 MOSPI_URL = "https://api.mospi.gov.in/api/nas/getNASData"
-FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 FRED_SERIES = "NGDPRNSAXDCINQ"
 
 
@@ -86,6 +86,5 @@ def extract(client: HttpClient, as_of: date) -> list[Series]:
             "year": ",".join(f"{y}-{(y+1)%100:02d}" for y in range(first, last + 1)), "limit": 200,
         })
         result.append(transform_mospi(rows, base))
-    response = client.get(FRED_URL, {"id": FRED_SERIES, "cosd": "2011-01-01"})
-    result.append(transform_fred(csv_records(response, {"observation_date", FRED_SERIES})))
+    result.append(transform_fred(fetch_records(client, FRED_SERIES, "2011-01-01")))
     return result
