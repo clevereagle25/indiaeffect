@@ -3,7 +3,7 @@
 **An India economic data pipeline and analytics dashboard — from verified public
 sources to validated PostgreSQL data and interactive charts.**
 
-[Live demo — deployment pending](#live-demo) ·
+[Live demo](https://indiaeffect.streamlit.app) ·
 [Deployment guide](docs/deployment.md) ·
 [Source verification](docs/data_sources.md) ·
 [GitHub Actions](https://github.com/clevereagle25/indiaeffect/actions)
@@ -24,16 +24,12 @@ functions · Streamlit · Plotly · GitHub Actions · pytest.
 
 ## Live demo
 
-**Deployment pending.** The link below is an intentional placeholder, not a hosted
-application. Replace its target with the assigned Streamlit URL after deployment.
-
-[Live demo — add the deployed Streamlit URL](#live-demo)
-<!-- Replace #live-demo above with the actual Community Cloud URL after deployment. -->
+[Open Indiaeffect on Streamlit Community Cloud](https://indiaeffect.streamlit.app)
 
 ![Indiaeffect Overview with live PostgreSQL data](docs/dashboard_overview.png)
 
-The screenshot records the locally verified app; it is not a claim of hosted
-availability. Historical observations and upstream freshness vary by source.
+The screenshot was captured locally. Historical observations and upstream
+freshness vary by source.
 
 ## Architecture
 
@@ -53,9 +49,8 @@ flowchart LR
     C --> U["Streamlit + Plotly<br/>five dashboard pages"]
 ```
 
-The scheduled workflow is implemented in this repository. Its first GitHub-hosted
-execution and Community Cloud publication still require the setup in the
-[deployment guide](docs/deployment.md).
+The scheduled workflow is implemented in this repository. Configuration and
+operating instructions are in the [deployment guide](docs/deployment.md).
 
 ## Verified data sources
 
@@ -203,7 +198,7 @@ tests/              Offline, PostgreSQL and Streamlit AppTest coverage
 docs/               Source contracts, deployment guide, verification and resume bullets
 ```
 
-MVP scope is deliberately limited to four indicators. Scheduled workflow execution
-and hosted deployment need account configuration; rate limits, upstream revisions,
+MVP scope is deliberately limited to four indicators. Scheduled ingestion and hosted deployment use the account configuration
+described in the deployment guide; rate limits, upstream revisions,
 source staleness, partial months, unfrozen dependencies and the absence of revision
 history remain documented limitations. [Resume bullets](docs/resume_bullets.md).
