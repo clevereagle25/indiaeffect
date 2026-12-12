@@ -45,7 +45,7 @@ jobs:
             echo "::error::Schema setup failed. Check database connectivity, permissions, and SQL compatibility."
             exit 1
           fi
-      - name: Run all indicators (including bond, CPI components and IIP)
+      - name: Run all indicators (including bond, CPI components, IIP and state GSDP)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

@@ -161,3 +161,44 @@ Internal codes: bond `india_bond_10y`; components
 into headline CPI, real policy rate or correlation calculations. IIP growth is
 published monthly YoY, not index levels, fiscal cumulative growth or synthetic
 cross-base growth.
+
+
+## State GSDP — verified 12 December 2026
+
+The official [NAS OpenAPI](https://esankhyiki.mospi.gov.in/layout/swagger_user_nas.yaml)
+explicitly supports State indicators 23–34 and `state_code`. Automated guest
+JSON calls passed without scraping, so implementation proceeded. See
+[source verification](verification/state_gsdp_sources_verification.json) and
+[live load verification](verification/state_gsdp_ingestion_verification.json).
+
+| Check | Exact verified URL | Result / fields / limitation |
+|---|---|---|
+| State metadata | [NAS state indicator list](https://api.mospi.gov.in/api/nas/getNasIndicatorList?account_code=2) | Indicator 23 = Gross State Domestic Product; 26 = GSDP Growth Rate. Only state base 2011–12 is advertised. Metadata `data` is populated even though `msg` says “No Data Found”; inspect actual payload and `statusCode`. |
+| Constant-price levels | [Complete Current annual GSDP](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=23&base_year=2011-12&frequency_code=Annually&series=Current&limit=200) | 450 records, 3 pages; FY 2011–12 to 2025–26, 30 States/UTs, 435 nonnull levels. Fields `base_year,series,year,indicator,frequency,state,current_price,constant_price,unit`. Returned `frequency` is `Annual`; requested `frequency_code` is `Annually`. Unit is `₹ Crore`. |
+| Native state codes | [Andhra Pradesh code 1](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=23&base_year=2011-12&frequency_code=Annually&series=Current&year=2011-12&state_code=1&limit=10) | State record has a name, not a code. Each documented code was individually queried to verify the name mapping; all 30 observed mappings are recorded in the receipt and source registry. These are NAS codes, not inferred Census/ISO codes. Unknown names/codes fail validation until verified. |
+| New-base state check | [State GSDP base 2022–23](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=23&base_year=2022-23&frequency_code=Annually&series=Current&limit=200) | Returned no observations. No new-base regional history is fabricated. |
+| Published real growth reference | [GSDP growth indicator 26](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=26&base_year=2011-12&frequency_code=Annually&series=Current&limit=200) | 420 rows, 405 nonnull `constant_price` growth values in `%`. Ingestion instead stores indicator-23 levels; the view derives exact same-state/base consecutive-FY growth, which can differ slightly from published rounded growth. |
+| National comparator | [Annual national GDP indicator 5, base 2011–12](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=5&base_year=2011-12&frequency_code=Annually&series=Current&limit=200) | 66 records across multiple revisions. The implementation accepts only a unique `revision="Final Estimates"` per FY/base/segment/unit: currently FY 2022–23, `constant_price=16164913` crore. Duplicate final records fail; other release stages are not selected arbitrarily. |
+
+The 15 explicit FY 2025–26 null levels are Andaman & Nicobar Islands,
+Chandigarh, Delhi, Goa, Himachal Pradesh, Jharkhand, Kerala, Manipur, Meghalaya,
+Mizoram, Puducherry, Punjab, Sikkim, Tripura and Uttar Pradesh. All are retained
+as source-unavailable placeholders so coverage remains visible; they have no
+level/growth rank. Older nulls, missing fiscal-year keys, duplicate keys,
+nonpositive/nonfinite levels, unverified identities or units and implausible
+implied YoY fail the whole dataset before loading. Unknown/new jurisdictions
+require a verified registry update; absent jurisdictions are never assumed zero.
+
+State estimate/provisional flags and source release timestamps are not supplied
+in the verified rows. `estimate_status` is therefore null, not “final”. Stored
+update timestamps are pipeline timestamps, not source publication dates. Figures
+may be revised and state geography can change. Base/segment/unit define each
+series identity; no cross-base linking or annual-to-monthly interpolation occurs.
+
+The national comparator is separate normalized storage. Shares are
+`100 × state constant-price level / national GDP` only on exact FY, base, segment
+and unit matches. Different source release vintages can limit comparability.
+Shares remain null for other years; incomplete state coverage is never summed
+into a national denominator, and national GDP base 2022–23 is never used with
+state base 2011–12. The dashboard's “All” means all available States/UTs in the
+verified response, not all jurisdictions in India.

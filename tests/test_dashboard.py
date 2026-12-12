@@ -13,13 +13,13 @@ from indiaeffect import queries
 from indiaeffect.ui.common import line_trace,safe_warning
 from dashboard_fixtures import CPI_NEW,GDP_MAIN,sample_frames
 
-PAGES=("overview","inflation","gdp","monetary","health","correlations","activity")
+PAGES=("overview","inflation","gdp","monetary","health","correlations","activity","states")
 
 
 @pytest.fixture
 def frames(monkeypatch):
     result=sample_frames()
-    for function,key in (("latest_kpis","latest"),("cpi_analytics","cpi"),("gdp_analytics","gdp"),("monetary_monthly","monetary"),("pipeline_health","health"),("cpi_components","components"),("iip_analytics","iip")):
+    for function,key in (("latest_kpis","latest"),("cpi_analytics","cpi"),("gdp_analytics","gdp"),("monetary_monthly","monetary"),("pipeline_health","health"),("cpi_components","components"),("iip_analytics","iip"),("state_gsdp_analytics","states")):
         monkeypatch.setattr(queries,function,lambda key=key:result[key].copy())
     return result
 
@@ -49,7 +49,7 @@ def test_every_page_handles_empty_views(frames,page):
 @pytest.mark.parametrize("page",PAGES)
 def test_every_page_hides_unexpected_exception_details(frames,monkeypatch,page):
     def failure():raise RuntimeError("postgresql://user:private-secret@private-host/database")
-    for name in ("latest_kpis","cpi_analytics","gdp_analytics","monetary_monthly","pipeline_health","cpi_components","iip_analytics"):
+    for name in ("latest_kpis","cpi_analytics","gdp_analytics","monetary_monthly","pipeline_health","cpi_components","iip_analytics","state_gsdp_analytics"):
         monkeypatch.setattr(queries,name,failure)
     rendered=app(page)
     assert not rendered.exception and rendered.error
@@ -114,7 +114,7 @@ def test_freshness_banner_matches_scheduled_refresh_cadence(frames,age_days,warn
 
 def test_overview_ignores_source_caveats_and_running_attempts(frames):
     frames['health']['warnings']=[['CPI published inflation unavailable June-December 2013'],
-        ['routine source coverage note'],['rbi_repo_rate: stale, latest 2026-10-19, age 53 days exceeds 14'],[],[],[],[]]
+        ['routine source coverage note'],['rbi_repo_rate: stale, latest 2026-10-19, age 53 days exceeds 14'],[],[],[],[],[]]
     frames['health'].loc[0,'latest_run_status']='running'
     rendered=app('overview')
     assert not rendered.exception and not rendered.error and not rendered.warning
@@ -139,14 +139,14 @@ def test_known_historical_cpi_notes_are_neutral_and_table_is_compact(frames):
     frames['health']['warnings']=[[
         'CPI published inflation unavailable June-December 2013 in the verified API; back/current segments are separate and not interpolated.',
         'cpi_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01',
-    ],[],[],[],[],[],[]]
+    ],[],[],[],[],[],[],[]]
     rendered=app('health')
     assert not rendered.exception and not rendered.error and not rendered.warning
     assert len(rendered.info)==2
     table=rendered.dataframe[0].value
     assert list(table.columns)==['Dataset','Status','Last Run (IST)','Last Success (IST)','Rows','Duration']
-    assert table['Dataset'].tolist()==['CPI','GDP','REPO','FX','BOND','CPI_COMPONENTS','IIP']
-    assert table['Duration'].tolist()==['1.5 s']*7
+    assert table['Dataset'].tolist()==['CPI','GDP','REPO','FX','BOND','CPI_COMPONENTS','IIP','GSDP']
+    assert table['Duration'].tolist()==['1.5 s']*8
     assert table['Last Run (IST)'].str.len().max()<=18
 
 
@@ -224,7 +224,7 @@ def test_monetary_export_keeps_fx_months_without_other_cpi_bases(frames):
     assert len(export_data(frame,'All bases separately'))==4
 
 
-def test_all_pages_share_seven_cached_view_reads(monkeypatch):
+def test_all_pages_share_eight_cached_view_reads(monkeypatch):
     from unittest.mock import MagicMock
     frames=sample_frames()
     queries._read_view.clear()
@@ -240,9 +240,9 @@ def test_all_pages_share_seven_cached_view_reads(monkeypatch):
         rendered=app('overview');rendered.run()
         assert not rendered.error and len(rendered.get('plotly_chart'))==4
         assert reader.call_count==5
-        for page in ('inflation','gdp','monetary','health','correlations','activity'):
+        for page in ('inflation','gdp','monetary','health','correlations','activity','states'):
             assert not app(page).error
-        assert reader.call_count==7
+        assert reader.call_count==8
     finally:queries._read_view.clear()
 
 
@@ -358,3 +358,58 @@ def test_bond_chart_and_export_use_same_filtered_months(frames,monkeypatch):
     assert len(rendered.get('plotly_chart')[-1].proto.spec)>0
     spec=json.loads(rendered.get('plotly_chart')[-1].proto.spec)
     assert len(spec['data'])==2
+
+
+def test_states_fiscal_filter_level_toggle_and_csv(frames,monkeypatch):
+    from io import BytesIO
+    from indiaeffect.ui import common
+    captured=[]
+    monkeypatch.setattr(common.st,'download_button',lambda *args,**kwargs:captured.append(kwargs))
+    rendered=app('states')
+    assert not rendered.exception and not rendered.error and len(rendered.get('plotly_chart'))==2
+    assert any('Kerala' in element.value for element in rendered.info)
+    payload=[item for item in captured if item['key']=='states_ranking_download'][-1]
+    exported=pd.read_csv(BytesIO(payload['data']))
+    assert set(exported.fiscal_year)=={'2025-26'} and len(exported)==2
+    assert exported.gsdp_yoy_growth_pct.is_monotonic_decreasing
+    assert 'Kerala' not in set(exported.state_name)
+    rendered.selectbox[1].set_value('2024-25').run()
+    rendered.radio[0].set_value('Constant-price level').run()
+    exported=pd.read_csv(BytesIO([item for item in captured if item['key']=='states_ranking_download'][-1]['data']))
+    assert set(exported.fiscal_year)=={'2024-25'} and len(exported)==3
+    assert exported.gsdp_constant_price.is_monotonic_decreasing
+    rendered.multiselect[0].set_value([1]).run()
+    history=pd.read_csv(BytesIO([item for item in captured if item['key']=='states_history_download'][-1]['data']))
+    assert set(history.state_code)=={1} and len(history)==3
+    rendered.multiselect[0].set_value([]).run()
+    assert rendered.info and len(rendered.get('plotly_chart'))==1
+
+
+def test_state_annual_trends_preserve_missing_years_and_nulls(frames):
+    from indiaeffect.ui.pages.states import trend_figure,ranked_data
+    frame=frames['states']
+    gapped=frame.loc[~(frame.state_code.eq(1)&frame.fiscal_year_start.eq(2024))]
+    figure=trend_figure(gapped,[1,13],'gsdp_constant_price')
+    assert len(figure.data[0].x)==3 and figure.data[0].y[1] is None
+    assert figure.data[1].y[-1] is None
+    assert all(trace.connectgaps is False for trace in figure.data)
+    ranked=ranked_data(frame,'2025-26','gsdp_constant_price',1)
+    assert len(ranked)==1 and ranked.iloc[0].state_name=='Tamil Nadu'
+    with pytest.raises(ValueError):ranked_data(frame,'2025-26','unsafe_column',None)
+
+
+def test_state_page_keeps_base_cohorts_separate(frames):
+    other=frames['states'].copy().assign(base_year='2022-23',gsdp_constant_price=999)
+    frames['states']=pd.concat([frames['states'],other],ignore_index=True)
+    rendered=app('states')
+    rendered.selectbox[0].set_value(('2022-23','Current','₹ Crore')).run()
+    rendered.radio[0].set_value('Constant-price level').run()
+    assert not rendered.exception and not rendered.error
+    spec=json.loads(rendered.get('plotly_chart')[0].proto.spec)
+    assert len(spec['data'])==1
+    import base64
+    import numpy as np
+    values=spec['data'][0]['x']
+    if isinstance(values,dict):values=np.frombuffer(base64.b64decode(values['bdata']),dtype=values['dtype']).tolist()
+    assert values==[999,999,999]
+    assert len(rendered.get('plotly_chart')[1].proto.spec)>0

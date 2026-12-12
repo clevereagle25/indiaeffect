@@ -1,0 +1,915 @@
+{
+  "checked_at": "2026-12-12T05:47:04.495584+00:00",
+  "specification": "https://esankhyiki.mospi.gov.in/layout/swagger_user_nas.yaml",
+  "metadata_url": "https://api.mospi.gov.in/api/nas/getNasIndicatorList?account_code=2",
+  "metadata": {
+    "data": {
+      "base_year": [
+        {
+          "base_year": "2011-12"
+        }
+      ],
+      "indicator": [
+        {
+          "indicator_code": 23,
+          "description": "Gross State Domestic Product",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 26,
+          "description": "GSDP Growth Rate",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 24,
+          "description": "Net State Domestic Product",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 27,
+          "description": "NSDP Growth Rate",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 25,
+          "description": "Per Capita Net State Domestic Product",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 28,
+          "description": "PCNSDP Growth Rate",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 29,
+          "description": "Gross State Value Added",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 30,
+          "description": "Net State Value Added",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 31,
+          "description": "Per Capita GSDP (Rs.)",
+          "viz": "line,hbar,vbar,map"
+        },
+        {
+          "indicator_code": 33,
+          "description": "Taxes on Products",
+          "viz": "hbar,vbar,map"
+        },
+        {
+          "indicator_code": 34,
+          "description": "Subsidies on Products",
+          "viz": "hbar,vbar,map"
+        }
+      ],
+      "quarter_indicator": []
+    },
+    "msg": "No Data Found",
+    "title": "Indicator",
+    "statusCode": true
+  },
+  "levels_request": {
+    "url": "https://api.mospi.gov.in/api/nas/getNASData",
+    "params": {
+      "indicator_code": 23,
+      "base_year": "2011-12",
+      "frequency_code": "Annually",
+      "series": "Current",
+      "limit": 200
+    }
+  },
+  "source_rows": 450,
+  "nonnull_constant_price": 435,
+  "states": {
+    "1": "Andhra Pradesh",
+    "2": "Arunachal Pradesh",
+    "4": "Bihar",
+    "5": "Chhattisgarh",
+    "6": "Delhi",
+    "7": "Goa",
+    "8": "Gujarat",
+    "10": "Himachal Pradesh",
+    "11": "Jharkhand",
+    "12": "Karnataka",
+    "13": "Kerala",
+    "14": "Madhya Pradesh",
+    "15": "Maharashtra",
+    "16": "Manipur",
+    "17": "Meghalaya",
+    "18": "Mizoram",
+    "20": "Odisha",
+    "21": "Punjab",
+    "22": "Rajasthan",
+    "23": "Sikkim",
+    "24": "Tamil Nadu",
+    "25": "Telangana",
+    "26": "Tripura",
+    "27": "Uttar Pradesh",
+    "28": "Uttarakhand",
+    "29": "West Bengal",
+    "30": "Andaman & Nicobar Islands",
+    "31": "Chandigarh",
+    "33": "Jammu & Kashmir",
+    "36": "Puducherry"
+  },
+  "field_names": [
+    "base_year",
+    "constant_price",
+    "current_price",
+    "frequency",
+    "indicator",
+    "series",
+    "state",
+    "unit",
+    "year"
+  ],
+  "coverage": [
+    "2011-12",
+    "2025-26"
+  ],
+  "unit": "₹ Crore",
+  "missing_latest_year": [
+    "Andaman & Nicobar Islands",
+    "Chandigarh",
+    "Delhi",
+    "Goa",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Kerala",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Puducherry",
+    "Punjab",
+    "Sikkim",
+    "Tripura",
+    "Uttar Pradesh"
+  ],
+  "state_code_probe": {
+    "url": "https://api.mospi.gov.in/api/nas/getNASData",
+    "common_params": {
+      "indicator_code": 23,
+      "base_year": "2011-12",
+      "series": "Current",
+      "frequency_code": "Annually",
+      "year": "2011-12",
+      "limit": 10
+    },
+    "per_code_results": {
+      "state_code_1": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Andhra Pradesh",
+            "current_price": "379402",
+            "constant_price": "379402",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_2": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Arunachal Pradesh",
+            "current_price": "11063",
+            "constant_price": "11063",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_3": {
+        "data": [],
+        "msg": "No Data Found",
+        "statusCode": true
+      },
+      "state_code_4": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Bihar",
+            "current_price": "247144",
+            "constant_price": "247144",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_5": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Chhattisgarh",
+            "current_price": "158074",
+            "constant_price": "158074",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_6": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Delhi",
+            "current_price": "343798",
+            "constant_price": "343798",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_7": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Goa",
+            "current_price": "42367",
+            "constant_price": "42367",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_8": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Gujarat",
+            "current_price": "615606",
+            "constant_price": "615606",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_9": {
+        "data": [],
+        "msg": "No Data Found",
+        "statusCode": true
+      },
+      "state_code_10": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Himachal Pradesh",
+            "current_price": "72720",
+            "constant_price": "72720",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_11": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Jharkhand",
+            "current_price": "150918",
+            "constant_price": "150918",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_12": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Karnataka",
+            "current_price": "606010",
+            "constant_price": "606010",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_13": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Kerala",
+            "current_price": "364048",
+            "constant_price": "364048",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_14": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Madhya Pradesh",
+            "current_price": "315562",
+            "constant_price": "315562",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_15": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Maharashtra",
+            "current_price": "1280369",
+            "constant_price": "1280369",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_16": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Manipur",
+            "current_price": "12915",
+            "constant_price": "12915",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_17": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Meghalaya",
+            "current_price": "19918",
+            "constant_price": "19918",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_18": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Mizoram",
+            "current_price": "7259",
+            "constant_price": "7259",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_19": {
+        "data": [],
+        "msg": "No Data Found",
+        "statusCode": true
+      },
+      "state_code_20": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Odisha",
+            "current_price": "230987",
+            "constant_price": "230987",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_21": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Punjab",
+            "current_price": "266628",
+            "constant_price": "266628",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_22": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Rajasthan",
+            "current_price": "434837",
+            "constant_price": "434837",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_23": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Sikkim",
+            "current_price": "11165",
+            "constant_price": "11165",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_24": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Tamil Nadu",
+            "current_price": "751486",
+            "constant_price": "751486",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_25": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Telangana",
+            "current_price": "359434",
+            "constant_price": "359434",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_26": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Tripura",
+            "current_price": "19208",
+            "constant_price": "19208",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_27": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Uttar Pradesh",
+            "current_price": "737070",
+            "constant_price": "737070",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_28": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Uttarakhand",
+            "current_price": "115328",
+            "constant_price": "115328",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_29": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "West Bengal",
+            "current_price": "520485",
+            "constant_price": "520485",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_30": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Andaman & Nicobar Islands",
+            "current_price": "3978",
+            "constant_price": "3978",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_31": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Chandigarh",
+            "current_price": "18768",
+            "constant_price": "18768",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_33": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Jammu & Kashmir",
+            "current_price": "78256",
+            "constant_price": "78256",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      },
+      "state_code_34": {
+        "data": [],
+        "msg": "No Data Found",
+        "statusCode": true
+      },
+      "state_code_36": {
+        "data": [
+          {
+            "base_year": "2011-12",
+            "series": "Current",
+            "year": "2011-12",
+            "indicator": "Gross State Domestic Product",
+            "frequency": "Annual",
+            "state": "Puducherry",
+            "current_price": "16818",
+            "constant_price": "16818",
+            "unit": "₹ Crore"
+          }
+        ],
+        "meta_data": {
+          "page": 1,
+          "totalRecords": 1,
+          "totalPages": 1,
+          "recordPerPage": 10
+        },
+        "msg": "Data fetched successfully",
+        "statusCode": true
+      }
+    }
+  },
+  "base_2022_23": "getNASData returned no observations for indicator 23; metadata lists only base 2011-12 for state accounts",
+  "growth_indicator": {
+    "code": 26,
+    "rows": 420,
+    "nonnull_constant_price_growth": 405,
+    "unit": "%",
+    "policy": "YoY calculated from same-state, same-base consecutive fiscal-year constant-price levels, not copied/combined with other bases"
+  },
+  "national_comparator": {
+    "code": 5,
+    "rows": 66,
+    "revisions": [
+      "Additional Revision",
+      "Final Estimates",
+      "First Advance Estimates",
+      "First Revised Estimates",
+      "Provisional Estimates",
+      "Second Advance Estimates",
+      "Second Revised Estimates",
+      "Third Revised Estimates"
+    ],
+    "accepted_revision": "Final Estimates",
+    "accepted_rows": [
+      {
+        "base_year": "2011-12",
+        "series": "Current",
+        "year": "2022-23",
+        "indicator": "Gross Domestic Product",
+        "frequency": "Annual",
+        "revision": "Final Estimates",
+        "quarter": null,
+        "current_price": "26890472",
+        "constant_price": "16164913",
+        "unit": "₹ Crore"
+      }
+    ],
+    "policy": "Only unambiguous Final Estimates at same fiscal year/base/segment/unit; other comparisons withheld, never sum incomplete state coverage"
+  },
+  "estimate_status": "State API does not provide revision/provisional flags; persisted as null, UI labels status not supplied",
+  "verified_before_ingestion_implementation": true
+}

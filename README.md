@@ -16,7 +16,7 @@ stale policy rate as current, or drawing through missing inflation observations.
 
 Indiaeffect makes those decisions explicit. It ingests **CPI inflation, real GDP
 YoY growth, the RBI repo rate and USD/INR**, validates data before loading, preserves
-source/base identity, and serves a seven-page dashboard from pre-computed SQL views.
+source/base identity, and serves an eight-page dashboard from pre-computed SQL views.
 Built as a portfolio project for **Data Analyst / Data Engineer** roles.
 
 **Stack:** Python · pandas · requests · SQLAlchemy · PostgreSQL · SQL window
@@ -35,7 +35,7 @@ freshness vary by source.
 
 ```mermaid
 flowchart LR
-    A["GitHub Actions<br/>scheduled + manual"] --> M["Apply SQL 01 → 02 → 03"]
+    A["GitHub Actions<br/>scheduled + manual"] --> M["Apply SQL 01 → 02 → 03 → 05"]
     M --> E["Python extraction<br/>timeouts · retries · pagination"]
     S["MoSPI · BIS · FRED<br/>verified APIs / CSV"] --> E
     E --> V{"Validation gate"}
@@ -43,10 +43,10 @@ flowchart LR
     V -->|invalid| R["Pipeline run log<br/>status · rows · duration · warnings"]
     L --> D["Series catalogue + observations"]
     L --> R
-    D --> Q["Seven SQL analytics views<br/>CTEs · LAG · rolling AVG"]
+    D --> Q["Eight SQL analytics views<br/>CTEs · LAG · rolling AVG"]
     R --> Q
     Q --> C["Read-only SQLAlchemy queries<br/>one-hour data cache"]
-    C --> U["Streamlit + Plotly<br/>seven dashboard pages"]
+    C --> U["Streamlit + Plotly<br/>eight dashboard pages"]
 ```
 
 The scheduled workflow is implemented in this repository. Configuration and
@@ -67,6 +67,7 @@ on 10–12 December 2026. Full coverage details and reproducible URLs are in
 
 | India 10Y government bond yield | [FRED JSON `INDIRLTLT01STM`](https://api.stlouisfed.org/fred/series/observations?series_id=INDIRLTLT01STM&file_type=json&observation_start=2012-01-01) | Monthly | API key required; OECD percent, NSA; 178 rows Jan 2012–Oct 2026 |
 | CPI components | [MoSPI 2012 groups](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Current&year=2025&state_code=99&sector_code=3&group_code=1,4,5,6&subgroup_code=1.99,4.99,5.99,6.99&limit=100) | Monthly | Guest; 12 distinct base/segment/component series, 661 rows; newer classifications differ; no synthetic core |
+| State real GSDP | [MoSPI NAS indicator 23](https://api.mospi.gov.in/api/nas/getNASData?indicator_code=23&base_year=2011-12&series=Current&frequency_code=Annually&limit=200) | Annual fiscal year | Guest JSON; base 2011–12, 30 States/UTs, incomplete latest year; no scraping |
 | IIP YoY growth | [MoSPI monthly IIP](https://api.mospi.gov.in/api/iip/getIIPData?frequency=Monthly&base_year=2022-23&year=2026&category_code=1,2,3,4,12,13,14&limit=200) | Monthly | Guest; General plus three sectors per base; published growth, separate bases, known Apr 2021 nulls omitted |
 
 Bond ingestion requires the official FRED JSON API and `FRED_API_KEY`; the scheduled workflow checks this secret before ingestion. GDP/FX ingestion prefers its official JSON API when `FRED_API_KEY` is configured;
@@ -118,9 +119,10 @@ install; no editable install or `PYTHONPATH` adjustment is needed.
 | Monetary & FX | Monthly repo, separate real-rate chart and CSV, USD/INR average and YoY movement | `vw_monetary_monthly` |
 | Growth & Activity | Published monthly IIP YoY; independent bases/sector selector and filtered CSV | `vw_iip_analytics` |
 | Correlations & Lags | Single-base CPI comparisons with repo lags (0–12 months) or FX; Pearson r, sample size and aligned CSV | `vw_monetary_monthly` |
+| States & GSDP | Fiscal-year growth/level rankings, multi-state annual trends and CSV; independent base cohorts | `vw_state_gsdp_analytics` |
 | Pipeline Health | Compact status table, neutral historical caveats, and actionable warnings | `vw_pipeline_health` |
 
-Streamlit reads **only these seven views** in read-only transactions. Window math
+Streamlit reads **only these eight views** in read-only transactions. Window math
 lives in PostgreSQL; UI interactions filter cached results rather than repeatedly
 querying the database. Detailed contracts: [analytics](docs/analytics.md),
 [pipeline](docs/pipeline.md), [dashboard](docs/dashboard.md).
@@ -204,7 +206,7 @@ Receipts: [pipeline](docs/verification/live_pipeline_verification.json),
 ```text
 src/indiaeffect/     Typed extraction, validation, loading, queries and UI modules
 scripts/            Schema application and pipeline CLI entrypoints
-sql/                Automatic SQL 01–03 plus a manual read-only-role template
+sql/                Automatic SQL 01–03 and 05 plus a manual read-only-role template
 tests/              Offline, PostgreSQL and Streamlit AppTest coverage
 .github/workflows/  CI tests and scheduled/manual ingestion
 .streamlit/         Theme, safe error settings and secrets template
@@ -228,7 +230,7 @@ all three detailed indicator pages export their filtered data as CSV.
 [Verification receipts](docs/verification/) are grouped separately from guides.
 Both workflows use Node 24-compatible `actions/checkout@v7` and
 `actions/setup-python@v7`. Streamlit can use a dedicated login with SELECT on only
-the seven analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
+the eight analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
 `sql/04_readonly_role.sql` contains no credentials and is excluded from automatic
 schema application. GitHub ingestion retains its separate write-capable credential.
 
@@ -262,3 +264,41 @@ Verified v1.2 expansion locally: **178 bond observations, 661 CPI component
 observations and 840 IIP observations** (1,679 total across 21 new series).
 Second runs inserted/changed zero rows. **256 tests passed on both Python 3.11
 and 3.14**, including PostgreSQL math/run logs and all seven live AppTest pages.
+
+
+### State-wise GSDP comparison
+
+The `gsdp` dataset uses the existing MoSPI NAS JSON API, verified before
+implementation. It preserves native NAS state codes/names, fiscal years,
+base/segment and constant-price unit in normalized regional tables. It never
+puts annual observations into monthly/quarterly series. SQL computes calendar-
+fiscal-year-matched YoY, tied ranks and coverage counts for each base/unit cohort.
+Missing latest-year levels are explicit `unavailable` values, never zero-filled.
+
+Verified live coverage is **450 state-year records across 30 States/UTs**,
+FY 2011–12 through 2025–26: **435 published levels, 15 unavailable values,
+405 computed YoY values**, plus **one same-base national comparator**. The
+second ingestion pass changed zero rows and preserved update timestamps.
+This is not complete coverage of all Indian jurisdictions. State estimate flags
+are absent in the API; revisions and geographic boundary changes need care.
+
+The national GDP API contains multiple estimate vintages without release dates.
+All-India shares therefore use only a unique **Final Estimates** record matching
+base, segment, unit and fiscal year (currently FY 2022–23); other years remain
+blank. Shares are descriptive comparisons across possibly different release
+vintages, not a reconciliation of state accounts with national GDP. No state sum
+or newer-base GDP is substituted as the denominator. State base 2022–23 is not
+currently available from this API.
+
+Run `python scripts/run_pipeline.py --dataset gsdp`; scheduled `--dataset all`
+now includes eight datasets. SQL **01 → 02 → 03 → 05** applies automatically;
+SQL 04 remains manual. [Source receipt](docs/verification/state_gsdp_sources_verification.json)
+and [load receipt](docs/verification/state_gsdp_ingestion_verification.json)
+record exact requests, state-code checks and row counts. An existing Cloud
+read-only role needs a manual SELECT grant on the new analytics view.
+
+
+State-comparison verification: **307 tests passed on Python 3.11 and 3.14**
+with no skips, including isolated PostgreSQL storage/rank/growth/share tests and
+all eight live Streamlit AppTest pages. No scraping or automatic role/grant
+changes were introduced.

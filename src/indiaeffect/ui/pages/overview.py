@@ -25,7 +25,7 @@ def freshness_banner(health: pd.DataFrame) -> None:
             failed.append(str(row.dataset).upper())
         if pd.isna(last) or now-last > pd.Timedelta(days=6):
             overdue.append(str(row.dataset).upper())
-    missing = {"cpi", "gdp", "repo", "fx", "bond", "cpi_components", "iip"} - set(health["dataset"].str.lower())
+    missing = {"cpi", "gdp", "repo", "fx", "bond", "cpi_components", "iip", "gsdp"} - set(health["dataset"].str.lower())
     overdue.extend(sorted(name.upper() for name in missing))
     if failed:
         message = "Latest pipeline attempt failed: " + ", ".join(failed) + "."

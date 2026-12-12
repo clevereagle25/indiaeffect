@@ -1,7 +1,7 @@
 """Multi-page Streamlit dashboard backed exclusively by the analytics views."""
 from __future__ import annotations
 import streamlit as st
-from indiaeffect.ui.pages import activity, correlations, gdp, health, inflation, monetary, overview
+from indiaeffect.ui.pages import activity, correlations, gdp, health, inflation, monetary, overview, states
 
 
 def main() -> None:
@@ -16,6 +16,7 @@ def main() -> None:
         st.Page(activity.render,title="Growth & Activity",icon="🏭",url_path="activity"),
         st.Page(monetary.render,title="Monetary & FX",icon="💱",url_path="monetary"),
         st.Page(correlations.render,title="Correlations & Lags",icon="🔎",url_path="correlations"),
+        st.Page(states.render,title="States & GSDP",icon="🗺️",url_path="states"),
         st.Page(health.render,title="Pipeline Health",icon="🩺",url_path="health"),
     ])
     with st.sidebar:

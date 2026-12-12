@@ -8,7 +8,7 @@ from indiaeffect import queries
 pytestmark = pytest.mark.postgres
 
 
-@pytest.mark.parametrize("page,charts",[("overview",4),("inflation",2),("gdp",1),("monetary",5),("health",0),("correlations",1),("activity",1)])
+@pytest.mark.parametrize("page,charts",[("overview",4),("inflation",2),("gdp",1),("monetary",5),("health",0),("correlations",1),("activity",1),("states",2)])
 def test_each_page_renders_live_postgresql_views(monkeypatch,page,charts):
     url=os.getenv("DASHBOARD_LIVE_DATABASE_URL")
     if not url:
@@ -22,5 +22,5 @@ def test_each_page_renders_live_postgresql_views(monkeypatch,page,charts):
         assert len(rendered.metric)==4
         assert all(metric.value!="—" for metric in rendered.metric)
     elif page=="health":
-        assert len(rendered.dataframe[0].value)==7
+        assert len(rendered.dataframe[0].value)==8
     queries._read_view.clear()

@@ -145,3 +145,26 @@ See [verified contracts](data_sources.md#v12-official-api-expansion--verified-12
 for exact source-labelled omissions. Only published YoY values are ingested; no
 weighting, backfilling or cross-base derivation is performed. The April 2021 IIP
 source nulls are explicitly permitted gaps, while all other nulls/gaps block loads.
+
+
+## Annual regional GSDP
+
+`--dataset gsdp` uses a typed annual batch and its own pre-load validation and
+transactional loader, sharing the standard `pipeline_runs` lifecycle. The batch
+contains all 450 source state-year rows (435 published, 15 latest-FY nulls) and
+one conservative national comparator. `rows_processed=451` counts source storage
+rows, not derived YoY or ranks. Second runs update no unchanged values/timestamps.
+
+Native state codes/names are verified against documented API `state_code`
+filters. Validation requires all 30 verified jurisdictions, contiguous fiscal-year
+keys from 2011, correct base/segment/unit, positive finite levels ≤100,000,000
+crore and implied YoY between −50% and 100%. These are broad engineering gates.
+Only explicit latest-FY nulls are permitted; historical nulls/gaps fail. Annual
+staleness is a warning when latest history is over one completed fiscal year
+behind. The five-day operational refresh policy still applies to the dataset.
+
+Regional observations and national denominators commit atomically with success
+logging. State identity conflicts, disappeared previously accepted national Final
+Estimates or failed writes roll back all regional changes and persist a failure.
+Unique keys and `IS DISTINCT FROM` upserts prevent duplicate or timestamp churn.
+No revision history or unprovided source release timestamp is invented.

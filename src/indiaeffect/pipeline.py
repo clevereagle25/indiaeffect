@@ -16,12 +16,16 @@ from indiaeffect.loader import PostgresStore
 from indiaeffect.logging_config import configure_logging
 from indiaeffect.models import DataError, RunResult, Series
 from indiaeffect.schema import PROJECT_ROOT
-from indiaeffect.sources import bond, cpi, cpi_components, fx, gdp, iip, repo
+from indiaeffect.sources import bond, cpi, cpi_components, fx, gdp, gsdp, iip, repo
 from indiaeffect.sources.common import HttpClient
 from indiaeffect.validation import validate
+from indiaeffect.state_models import StateGSDPBatch
+from indiaeffect.state_validation import validate_gsdp
 
 logger = logging.getLogger(__name__)
-EXTRACTORS: dict[str, Callable[[HttpClient, date], list[Series]]] = {
+Extractor = Callable[[HttpClient, date], list[Series] | StateGSDPBatch]
+EXTRACTORS: dict[str, Extractor] = {
+    "gsdp": gsdp.extract,
     "bond": bond.extract, "cpi_components": cpi_components.extract, "iip": iip.extract,
     "cpi": cpi.extract, "gdp": gdp.extract, "repo": repo.extract, "fx": fx.extract,
 }
@@ -30,19 +34,30 @@ EXTRACTORS: dict[str, Callable[[HttpClient, date], list[Series]]] = {
 class Store(Protocol):
     def start_run(self, dataset: str) -> int: ...
     def fail_run(self, run_id: int, reason: str) -> None: ...
+    def load_gsdp(self, run_id: int, batch: StateGSDPBatch, warnings: tuple[str, ...]) -> tuple[int, int]: ...
     def load(self, run_id: int, series: list[Series], warnings: tuple[str, ...]) -> tuple[int, int]: ...
 
 
 def run_dataset(dataset: str, store: Store, client: HttpClient, as_of: date,
-                extractor: Callable[[HttpClient, date], list[Series]] | None = None) -> RunResult:
+                extractor: Extractor | None = None) -> RunResult:
     run_id = store.start_run(dataset)
     logger.info("Starting dataset=%s run_id=%s", dataset, run_id)
     try:
         series = (extractor or EXTRACTORS[dataset])(client, as_of)
-        warnings = validate(dataset, series, as_of)
+        if dataset == "gsdp":
+            if not isinstance(series, StateGSDPBatch):
+                raise DataError("GSDP extractor returned an invalid annual batch")
+            warnings = validate_gsdp(series, as_of)
+        else:
+            if isinstance(series, StateGSDPBatch):
+                raise DataError("Annual regional data require the GSDP dataset")
+            warnings = validate(dataset, series, as_of)
         for warning in warnings:
             logger.warning("%s", warning)
-        processed, loaded = store.load(run_id, series, warnings)
+        if isinstance(series, StateGSDPBatch):
+            processed, loaded = store.load_gsdp(run_id, series, warnings)
+        else:
+            processed, loaded = store.load(run_id, series, warnings)
     except Exception as error:
         # Own validation errors contain only controlled field/series identifiers.
         # Provider/driver exception strings may contain URLs, passwords, or HTML.

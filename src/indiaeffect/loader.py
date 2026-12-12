@@ -1,9 +1,12 @@
 """Parameterized idempotent loading and durable run logging."""
+from __future__ import annotations
 import json
 
 from sqlalchemy import Connection, Engine, text
 
 from indiaeffect.models import Series
+from indiaeffect.state_models import StateGSDPBatch
+from indiaeffect.state_loader import load_state_batch
 
 
 class PostgresStore:
@@ -40,6 +43,9 @@ class PostgresStore:
             """), {"id": run_id, "loaded": loaded, "processed": processed, "warnings": json.dumps(warnings)})
         # Observation writes and the success row commit together.
         return processed, loaded
+
+    def load_gsdp(self, run_id: int, batch: StateGSDPBatch, warnings: tuple[str, ...]) -> tuple[int, int]:
+        return load_state_batch(self.engine, run_id, batch, warnings)
 
     @staticmethod
     def _load_series(connection: Connection, series: Series) -> int:

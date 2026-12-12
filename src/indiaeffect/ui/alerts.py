@@ -24,6 +24,8 @@ def source_notice(dataset: str, message: str, as_of: date | None = None) -> tupl
         return "info", message
     if dataset.lower() == "iip" and "source-labelled unavailable IIP growth omitted at 2021-04-01" in message:
         return "info", message
+    if dataset.lower() == "gsdp" and message.startswith(("GSDP covers ", "GSDP All-India shares ", "GSDP: ")):
+        return "info", message
     if dataset.lower() == "repo":
         match = re.search(r"rbi_repo_rate: stale, latest (\d{4}-\d{2}-\d{2})", message)
         if match:

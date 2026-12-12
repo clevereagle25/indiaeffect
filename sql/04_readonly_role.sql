@@ -20,7 +20,8 @@ GRANT SELECT ON TABLE
     public.vw_monetary_monthly,
     public.vw_pipeline_health,
     public.vw_cpi_components,
-    public.vw_iip_analytics
+    public.vw_iip_analytics,
+    public.vw_state_gsdp_analytics
 TO indiaeffect_dashboard;
 
 -- Defense in depth, not a substitute for object permissions: session defaults
@@ -37,7 +38,7 @@ DECLARE
     allowed_views CONSTANT text[] := ARRAY[
         'vw_latest_kpis', 'vw_cpi_analytics', 'vw_gdp_analytics',
         'vw_monetary_monthly', 'vw_pipeline_health',
-        'vw_cpi_components', 'vw_iip_analytics'
+        'vw_cpi_components', 'vw_iip_analytics', 'vw_state_gsdp_analytics'
     ];
 BEGIN
     IF has_database_privilege('indiaeffect_dashboard', current_database(), 'CREATE,TEMPORARY') THEN

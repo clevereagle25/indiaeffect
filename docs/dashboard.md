@@ -42,6 +42,7 @@ Streamlit secrets support belongs only to the dashboard query layer.
 | Monetary & FX | `vw_monetary_monthly` | CPI-basis selector, date range, repo/real-policy chart, FX monthly-average and YoY charts, coverage table |
 | Correlations & Lags | `vw_monetary_monthly` | Single CPI base/segment, exact monthly lag alignment, Pearson r/n and paired CSV |
 | Growth & Activity | `vw_iip_analytics` | Published monthly General/sectoral IIP YoY, independent base selector and CSV |
+| States & GSDP | `vw_state_gsdp_analytics` | Fiscal-year growth/level ranks, multi-state annual history, cohort selector, separate ranking/history CSV exports |
 | Pipeline Health | `vw_pipeline_health` | Compact status/time/rows/duration table; neutral historical caveats and actionable warnings |
 
 The Overview prefers current MoSPI CPI/GDP base series and labels them explicitly.
@@ -58,7 +59,7 @@ successful run does not imply the upstream economic observations are current.
 ## Query/cache boundary
 
 `src/indiaeffect/queries.py` contains the only dashboard database reads. Its fixed
-registry permits exactly the seven analytics views. SQL filter values use bound
+registry permits exactly the eight analytics views. SQL filter values use bound
 parameters; view/column identifiers come from the registry, never widget input.
 Each connection begins a PostgreSQL **read-only transaction**. The dashboard never
 reads ingestion base tables, runs migrations, or fetches external provider data.
@@ -185,10 +186,33 @@ rates and correlations. The Monetary & FX page adds a fifth chart for published
 monthly 10Y yields and exact-month 10Y-minus-repo spreads, with its own CSV.
 Growth & Activity is the seventh page and reads published IIP YoY growth only.
 
-The query allowlist now has seven views. Overview still uses its five original
-cached reads; visiting every page fills seven caches total. No chart calls an
+The query allowlist now has eight views, including the state comparison view. Overview still uses its five original
+cached reads; visiting every page fills eight caches total. No chart calls an
 external API. Two new view grants are manual administrator work for an existing
 Cloud read-only role (see deployment instructions); no roles or credentials are
 changed by schema application. Pipeline Health and the Overview refresh banner
-track all seven datasets. Exact source-null IIP April 2021 and known component
+track all eight datasets. Exact source-null IIP April 2021 and known component
 coverage notices appear as neutral information; actual failed attempts stay errors.
+
+
+## State GSDP page
+
+The eighth page uses one additional cached read-only view. A base/segment/unit
+selector scopes both ranking and history. Fiscal-year and growth/level selectors
+control ranked bars; Top 10/All selects eligible published observations only,
+with deterministic name sorting for ties. The SQL view preserves tied ranks and
+coverage counts. Explicit unavailable levels and first-year growth are not zero.
+
+Ranking CSV contains the displayed eligible FY/cohort/measure selection. The
+comparison history CSV contains all years for the selected States/UTs within
+that same cohort, including explicit nulls. Annual trend traces insert missing
+fiscal-year positions solely to break lines (`connectgaps=False`); no monthly
+resampling or economic value interpolation is used. All-India comparison values
+are included in CSV only where a unique same-base Final Estimates denominator
+exists. Data are read from the view, never APIs or ingestion tables.
+
+Coverage is 30 verified States/UTs; the latest FY has 15 published values. The
+UI names unavailable jurisdictions, labels the fiscal-year/base and missing
+estimate/provisional metadata, and warns about revisions and geography changes.
+Known coverage limitations are neutral Pipeline Health information; failed loads
+and missed scheduled refreshes remain operational alerts for all eight datasets.

@@ -1,0 +1,182 @@
+{
+  "checked_at": "2026-12-12T05:50:45.519414+00:00",
+  "manual_role_template_executed": false,
+  "runs": [
+    {
+      "dataset": "gsdp",
+      "run_id": 31,
+      "status": "success",
+      "rows_processed": 451,
+      "rows_loaded": 451,
+      "warnings": [
+        "GSDP covers 30 verified States/UTs, not all Indian jurisdictions. Source estimate/provisional status is not supplied; geographic definitions can change.",
+        "GSDP All-India shares use only unambiguous same-base/unit/fiscal-year national Final Estimates; other denominators are unavailable. State totals are never substituted for national GDP.",
+        "GSDP: 15 States/UTs have explicit unavailable constant-price levels in FY 2025-26; excluded from eligible ranks, never filled."
+      ],
+      "error": null
+    },
+    {
+      "dataset": "gsdp",
+      "run_id": 32,
+      "status": "success",
+      "rows_processed": 451,
+      "rows_loaded": 0,
+      "warnings": [
+        "GSDP covers 30 verified States/UTs, not all Indian jurisdictions. Source estimate/provisional status is not supplied; geographic definitions can change.",
+        "GSDP All-India shares use only unambiguous same-base/unit/fiscal-year national Final Estimates; other denominators are unavailable. State totals are never substituted for national GDP.",
+        "GSDP: 15 States/UTs have explicit unavailable constant-price levels in FY 2025-26; excluded from eligible ranks, never filled."
+      ],
+      "error": null
+    }
+  ],
+  "unchanged_value_and_timestamp_fingerprint": true,
+  "state_count": 30,
+  "state_source_rows": 450,
+  "published_level_count": 435,
+  "unavailable_placeholder_count": 15,
+  "computed_yoy_count": 405,
+  "national_comparator_count": 1,
+  "share_count": 30,
+  "coverage": [
+    {
+      "fiscal_year": "2011-12",
+      "published_states": 30,
+      "growth_states": 0,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2012-13",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2013-14",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2014-15",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2015-16",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2016-17",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2017-18",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2018-19",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2019-20",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2020-21",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2021-22",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2022-23",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 30
+    },
+    {
+      "fiscal_year": "2023-24",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2024-25",
+      "published_states": 30,
+      "growth_states": 30,
+      "comparison_states": 0
+    },
+    {
+      "fiscal_year": "2025-26",
+      "published_states": 15,
+      "growth_states": 15,
+      "comparison_states": 0
+    }
+  ],
+  "run_logging": [
+    {
+      "run_id": 31,
+      "status": "success",
+      "rows_processed": 451,
+      "rows_loaded": 451,
+      "duration_seconds": "1.829019",
+      "warnings": [
+        "GSDP covers 30 verified States/UTs, not all Indian jurisdictions. Source estimate/provisional status is not supplied; geographic definitions can change.",
+        "GSDP All-India shares use only unambiguous same-base/unit/fiscal-year national Final Estimates; other denominators are unavailable. State totals are never substituted for national GDP.",
+        "GSDP: 15 States/UTs have explicit unavailable constant-price levels in FY 2025-26; excluded from eligible ranks, never filled."
+      ]
+    },
+    {
+      "run_id": 32,
+      "status": "success",
+      "rows_processed": 451,
+      "rows_loaded": 0,
+      "duration_seconds": "1.308087",
+      "warnings": [
+        "GSDP covers 30 verified States/UTs, not all Indian jurisdictions. Source estimate/provisional status is not supplied; geographic definitions can change.",
+        "GSDP All-India shares use only unambiguous same-base/unit/fiscal-year national Final Estimates; other denominators are unavailable. State totals are never substituted for national GDP.",
+        "GSDP: 15 States/UTs have explicit unavailable constant-price levels in FY 2025-26; excluded from eligible ranks, never filled."
+      ]
+    }
+  ],
+  "pytest": {
+    "Python 3.14": {
+      "passed": 307,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "Python 3.11": {
+      "passed": 307,
+      "skipped": 0,
+      "exit_code": 0
+    }
+  },
+  "live_apptest_pages": [
+    "overview",
+    "inflation",
+    "gdp",
+    "monetary",
+    "health",
+    "correlations",
+    "activity",
+    "states"
+  ],
+  "workflow_yaml_contract_tests": "passed",
+  "regional_base_tables_unchanged_by_tests": true
+}

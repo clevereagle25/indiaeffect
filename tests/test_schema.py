@@ -74,18 +74,18 @@ def test_missing_schema_file_does_not_open_transaction(tmp_path):
 
 def test_numbered_migrations_apply_in_order_for_relative_bootstrap(monkeypatch, tmp_path):
     from pathlib import Path
-    for filename in ("03_analytics_views.sql", "01_schema.sql", "02_pipeline_logging.sql"):
+    for filename in ("03_analytics_views.sql", "01_schema.sql", "02_pipeline_logging.sql", "05_state_gsdp.sql"):
         (tmp_path / filename).write_text("SELECT 1;")
     monkeypatch.setattr(schema, "DEFAULT_SCHEMA_PATH", tmp_path / "01_schema.sql")
     monkeypatch.chdir(tmp_path)
     assert [p.name for p in schema.schema_paths(Path("01_schema.sql"))] == [
-        "01_schema.sql", "02_pipeline_logging.sql", "03_analytics_views.sql"]
+        "01_schema.sql", "02_pipeline_logging.sql", "03_analytics_views.sql", "05_state_gsdp.sql"]
     assert schema.schema_paths(tmp_path / "03_analytics_views.sql") == [tmp_path / "03_analytics_views.sql"]
 
 
 def test_default_setup_executes_all_scripts_and_probes_views(monkeypatch, tmp_path):
     bootstrap = tmp_path / "01_schema.sql"
-    for name, sql in ((bootstrap.name, "bootstrap"), ("02_pipeline_logging.sql", "logging"), ("03_analytics_views.sql", "views")):
+    for name, sql in ((bootstrap.name, "bootstrap"), ("02_pipeline_logging.sql", "logging"), ("03_analytics_views.sql", "views"), ("05_state_gsdp.sql", "states")):
         (tmp_path / name).write_text(sql)
     monkeypatch.setattr(schema, "DEFAULT_SCHEMA_PATH", bootstrap)
     execute = MagicMock()
@@ -94,7 +94,7 @@ def test_default_setup_executes_all_scripts_and_probes_views(monkeypatch, tmp_pa
     connection = engine.begin.return_value.__enter__.return_value
     connection.execute.return_value.scalar_one.return_value = 1
     schema.apply_schema(engine, bootstrap)
-    assert [call.args[1] for call in execute.call_args_list] == ["bootstrap", "logging", "views"]
+    assert [call.args[1] for call in execute.call_args_list] == ["bootstrap", "logging", "views", "states"]
     for view in schema.ANALYTICS_VIEWS:
         assert any(view in call.args[0] for call in connection.exec_driver_sql.call_args_list)
 

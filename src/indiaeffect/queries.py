@@ -23,6 +23,7 @@ VIEW_SPECS = {
     "monetary": ("vw_monetary_monthly", "month_start", "cpi_series_code"),
     "components": ("vw_cpi_components", "observation_date", "series_code"),
     "iip": ("vw_iip_analytics", "observation_date", "series_code"),
+    "states": ("vw_state_gsdp_analytics", "fiscal_year_date", "state_name"),
     "health": ("vw_pipeline_health", None, None),
 }
 PUBLIC_ERROR = "Data is temporarily unavailable. Please try again later or contact the dashboard maintainer."
@@ -133,3 +134,7 @@ def cpi_components() -> pd.DataFrame:
 
 def iip_analytics() -> pd.DataFrame:
     return fetch_view("iip")
+
+
+def state_gsdp_analytics() -> pd.DataFrame:
+    return fetch_view("states")

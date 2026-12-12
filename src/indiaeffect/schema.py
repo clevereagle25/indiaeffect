@@ -14,7 +14,7 @@ from indiaeffect.logging_config import configure_logging
 
 logger = logging.getLogger(__name__)
 DEFAULT_SCHEMA_PATH = PROJECT_ROOT / "sql" / "01_schema.sql"
-AUTOMATIC_SQL_FILES = ("01_schema.sql", "02_pipeline_logging.sql", "03_analytics_views.sql")
+AUTOMATIC_SQL_FILES = ("01_schema.sql", "02_pipeline_logging.sql", "03_analytics_views.sql", "05_state_gsdp.sql")
 MANUAL_ROLE_TEMPLATE = "04_readonly_role.sql"
 
 
@@ -35,7 +35,7 @@ def execute_schema(connection: Connection, sql: str) -> None:
 
 ANALYTICS_VIEWS = (
     "vw_latest_kpis", "vw_cpi_analytics", "vw_gdp_analytics",
-    "vw_monetary_monthly", "vw_pipeline_health", "vw_cpi_components", "vw_iip_analytics",
+    "vw_monetary_monthly", "vw_pipeline_health", "vw_cpi_components", "vw_iip_analytics", "vw_state_gsdp_analytics",
 )
 
 

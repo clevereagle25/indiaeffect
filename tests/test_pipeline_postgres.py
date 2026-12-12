@@ -1,4 +1,5 @@
 """Committed run logging and atomic dataset loading against real PostgreSQL."""
+from __future__ import annotations
 import os
 from dataclasses import replace
 from datetime import date
@@ -12,7 +13,7 @@ from sqlalchemy import create_engine, event, text
 from indiaeffect.loader import PostgresStore
 from indiaeffect.models import Observation, Series
 from indiaeffect.pipeline import run_dataset
-from indiaeffect.schema import DEFAULT_SCHEMA_PATH, execute_schema
+from indiaeffect.schema import DEFAULT_SCHEMA_PATH, execute_schema, schema_paths
 
 pytestmark = pytest.mark.postgres
 AS_OF = date(2026, 12, 11)
@@ -29,7 +30,7 @@ def pipeline_engine():
     def public_snapshot():
         result = {}
         with admin.connect() as connection:
-            for table in ("indicators", "indicator_observations", "pipeline_runs"):
+            for table in ("indicators", "indicator_observations", "pipeline_runs", "gsdp_states", "gsdp_series", "gsdp_observations", "gsdp_national_comparators"):
                 exists = connection.execute(text("SELECT to_regclass(:table)"), {"table": "public." + table}).scalar_one()
                 result[table] = connection.exec_driver_sql(f"SELECT * FROM public.{table} ORDER BY 1,2").all() if exists else None
         return result
@@ -43,7 +44,8 @@ def pipeline_engine():
         connection.exec_driver_sql(f"SET LOCAL search_path TO {name}")
     try:
         with engine.begin() as connection:
-            execute_schema(connection, DEFAULT_SCHEMA_PATH.read_text())
+            for path in schema_paths(DEFAULT_SCHEMA_PATH):
+                execute_schema(connection, path.read_text())
         yield engine, schema_name
     finally:
         engine.dispose()
@@ -62,7 +64,7 @@ def store(pipeline_engine):
         current_schema = connection.execute(text("SELECT current_schema()")).scalar_one()
         assert current_schema == schema_name, "Refusing to clear a non-test schema"
         quoted = engine.dialect.identifier_preparer.quote(schema_name)
-        connection.exec_driver_sql(f"TRUNCATE {quoted}.indicator_observations, {quoted}.indicators, {quoted}.pipeline_runs RESTART IDENTITY")
+        connection.exec_driver_sql(f"TRUNCATE {quoted}.gsdp_observations, {quoted}.gsdp_series, {quoted}.gsdp_states, {quoted}.gsdp_national_comparators, {quoted}.indicator_observations, {quoted}.indicators, {quoted}.pipeline_runs RESTART IDENTITY")
     return PostgresStore(engine)
 
 

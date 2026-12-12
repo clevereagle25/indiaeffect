@@ -38,7 +38,17 @@ def sample_frames():
     health = pd.DataFrame([dict(dataset=dataset,latest_run_status="success",latest_run_started_at=now,
         latest_run_finished_at=now,last_successful_run_at=now,rows_processed=10,rows_loaded=0,duration_seconds=1.5,
         warnings=["Source stale: latest observation is older than policy"] if dataset=="repo" else [],error_message=None)
-        for dataset in ("cpi","gdp","repo","fx","bond","cpi_components","iip")])
+        for dataset in ("cpi","gdp","repo","fx","bond","cpi_components","iip","gsdp")])
     components = pd.DataFrame([dict(series_code=f"cpi_component_food_inflation_yoy_base_{base}_current",name=f"Food · CPI {base}",base_year=base,series_segment="current",component="food",source="MoSPI",observation_date=date(2026,m,1),inflation_yoy_pct=float(m)) for base in ("2012","2024") for m in (1,2)])
     iip = pd.DataFrame([dict(series_code=f"iip_growth_yoy_general_base_{base}",name=f"IIP General {base}",base_year=base.replace("_","-"),sector="general",source="MoSPI",observation_date=date(2026,m,1),iip_yoy_growth_pct=float(m)) for base in ("2011_12","2022_23") for m in (1,2)])
-    return dict(latest=latest,cpi=cpi,gdp=gdp,monetary=monetary,health=health,components=components,iip=iip)
+    states=pd.DataFrame([dict(gsdp_series_id=code,state_code=code,state_name=name,base_year="2011-12",series_segment="Current",unit="₹ Crore",source="MoSPI NAS",source_indicator_code=23,
+        fiscal_year_start=year,fiscal_year=f"{year}-{(year+1)%100:02d}",fiscal_year_date=date(year,4,1),
+        gsdp_constant_price=None if code==13 and year==2025 else 100.+code+(year-2023)*10,
+        previous_year_constant_price=None if year==2023 else 100.+code+(year-2024)*10,
+        gsdp_yoy_growth_pct=None if year==2023 or (code==13 and year==2025) else float(code),level_rank=1 if code==24 else 2,
+        growth_rank=None if year==2023 else 1 if code==24 else 2,states_with_level=2 if year==2025 else 3,
+        states_with_growth=0 if year==2023 else 2 if year==2025 else 3,states_in_dataset=3,
+        all_india_gdp_constant_price=None,share_of_all_india_gdp_pct=None,all_india_revision=None,all_india_source=None,
+        source_status="unavailable" if code==13 and year==2025 else "published",estimate_status=None,last_updated_at=now)
+        for code,name in ((1,"Andhra Pradesh"),(13,"Kerala"),(24,"Tamil Nadu")) for year in (2023,2024,2025)])
+    return dict(latest=latest,cpi=cpi,gdp=gdp,monetary=monetary,health=health,components=components,iip=iip,states=states)
