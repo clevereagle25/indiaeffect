@@ -1,4 +1,6 @@
 """Monthly CPI chart with separate traces for each source/base segment."""
+from __future__ import annotations
+from indiaeffect.analysis import tolerance_counts
 import plotly.graph_objects as go
 import streamlit as st
 from indiaeffect import queries
@@ -25,7 +27,14 @@ def render() -> None:
         st.info("Select a CPI series with observations in this date range.")
         return
     csv_download(filtered,"indiaeffect_cpi.csv","cpi_download")
+    below, within, above = tolerance_counts(filtered["inflation_yoy_pct"])
+    for column, label, value in zip(st.columns(3), ("Below 2%", "Within 2–6%", "Above 6%"), (below, within, above)):
+        column.metric(label, value)
+    st.caption("Counts are observed series-months in the active filters; overlapping bases count separately. The 2% and 6% boundaries are included in the band.")
     figure = go.Figure()
+    figure.add_hrect(y0=2, y1=6, fillcolor="green", opacity=0.10, line_width=0, layer="below")
+    figure.add_hline(y=4, line_dash="dash", line_color="gray", line_width=1)
+    st.caption("RBI inflation reference: 2–6% tolerance band; dashed 4% midpoint target.")
     for index,code in enumerate(selected):
         group = filtered.loc[filtered["series_code"] == code]
         if group.empty:

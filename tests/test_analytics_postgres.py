@@ -255,3 +255,17 @@ def test_views_return_expected_columns_and_nonempty_live_data():
                 assert result.first() is not None, f"{view} has no live data"
     finally:
         engine.dispose()
+
+
+def test_real_rate_all_rows_match_same_month_cpi_without_base_blending(analytics):
+    connection,_ = analytics
+    rows = connection.execute(text("SELECT * FROM vw_monetary_monthly WHERE real_policy_rate_pct IS NOT NULL")).mappings().all()
+    assert rows
+    assert any(row['real_policy_rate_pct'] > 0 for row in rows)
+    assert any(row['real_policy_rate_pct'] < 0 for row in rows)
+    for row in rows:
+        assert row['real_policy_rate_pct'] == row['repo_rate_pct'] - row['cpi_inflation_yoy_pct']
+        cpi = one(connection, "SELECT * FROM vw_cpi_analytics WHERE series_code=:code AND observation_date=:month", code=row['cpi_series_code'], month=row['month_start'])
+        assert cpi['base_year'] == row['cpi_base_year']
+        assert cpi['series_segment'] == row['cpi_series_segment']
+        assert cpi['inflation_yoy_pct'] == row['cpi_inflation_yoy_pct']

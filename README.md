@@ -16,7 +16,7 @@ stale policy rate as current, or drawing through missing inflation observations.
 
 Indiaeffect makes those decisions explicit. It ingests **CPI inflation, real GDP
 YoY growth, the RBI repo rate and USD/INR**, validates data before loading, preserves
-source/base identity, and serves a five-page dashboard from pre-computed SQL views.
+source/base identity, and serves a six-page dashboard from pre-computed SQL views.
 Built as a portfolio project for **Data Analyst / Data Engineer** roles.
 
 **Stack:** Python · pandas · requests · SQLAlchemy · PostgreSQL · SQL window
@@ -46,7 +46,7 @@ flowchart LR
     D --> Q["Five SQL analytics views<br/>CTEs · LAG · rolling AVG"]
     R --> Q
     Q --> C["Read-only SQLAlchemy queries<br/>one-hour data cache"]
-    C --> U["Streamlit + Plotly<br/>five dashboard pages"]
+    C --> U["Streamlit + Plotly<br/>six dashboard pages"]
 ```
 
 The scheduled workflow is implemented in this repository. Configuration and
@@ -111,7 +111,8 @@ install; no editable install or `PYTHONPATH` adjustment is needed.
 | Overview | Latest KPIs, source/date labels, five-year trend grid and operational refresh alerts | `vw_latest_kpis`, `vw_pipeline_health` |
 | Inflation | Monthly inflation and complete 12-month average with base/date filters | `vw_cpi_analytics` |
 | GDP | Quarterly YoY growth with explicit MoSPI-base or FRED selection | `vw_gdp_analytics` |
-| Monetary & FX | Monthly repo, ex-post real policy rate, USD/INR average and YoY movement | `vw_monetary_monthly` |
+| Monetary & FX | Monthly repo, separate real-rate chart and CSV, USD/INR average and YoY movement | `vw_monetary_monthly` |
+| Correlations & Lags | Single-base CPI comparisons with repo lags (0–12 months) or FX; Pearson r, sample size and aligned CSV | `vw_monetary_monthly` |
 | Pipeline Health | Compact status table, neutral historical caveats, and actionable warnings | `vw_pipeline_health` |
 
 Streamlit reads **only these five views** in read-only transactions. Window math
@@ -225,3 +226,13 @@ Both workflows use Node 24-compatible `actions/checkout@v7` and
 the five analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
 `sql/04_readonly_role.sql` contains no credentials and is excluded from automatic
 schema application. GitHub ingestion retains its separate write-capable credential.
+
+### v1.2 analytical upgrades
+
+CPI charts show a 2–6% tolerance reference band, 4% midpoint and filtered
+series-month counts. Real policy rates retain same-month CPI base/segment labels
+and have a zero reference line and dedicated export. Correlations use exact
+calendar-month matches within one selected CPI segment and date range, never
+interpolation or cross-base stitching. Pearson r is descriptive, requires at
+least three varying pairs, and does not imply causation. All features reuse
+the existing five cached SQL views, with no new API or database privileges.

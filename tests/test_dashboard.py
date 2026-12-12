@@ -13,7 +13,7 @@ from indiaeffect import queries
 from indiaeffect.ui.common import line_trace,safe_warning
 from dashboard_fixtures import CPI_NEW,GDP_MAIN,sample_frames
 
-PAGES=("overview","inflation","gdp","monetary","health")
+PAGES=("overview","inflation","gdp","monetary","health","correlations")
 
 
 @pytest.fixture
@@ -35,7 +35,7 @@ def test_every_page_renders_view_data(frames,page):
     assert rendered.title
     if page=="overview":assert len(rendered.metric)==4 and len(rendered.get("plotly_chart"))==4
     if page in ("inflation","gdp"):assert len(rendered.get("plotly_chart"))==1
-    if page=="monetary":assert len(rendered.get("plotly_chart"))==3
+    if page=="monetary":assert len(rendered.get("plotly_chart"))==4
     if page=="health":assert len(rendered.dataframe)==1 and rendered.warning
 
 
@@ -184,7 +184,7 @@ def test_overview_trends_separate_cpi_bases_and_gdp_providers(frames):
 def test_filtered_pages_offer_csv_download(frames,page):
     rendered=app(page)
     buttons=rendered.get('download_button')
-    assert len(buttons)==1 and buttons[0].proto.label=='Download filtered CSV'
+    assert len(buttons)==(2 if page=='monetary' else 1) and buttons[0].proto.label=='Download filtered CSV'
 
 
 @pytest.mark.parametrize('page,selected,start,end,expected_rows',[
@@ -202,7 +202,7 @@ def test_csv_bytes_match_date_and_series_filters(frames,monkeypatch,page,selecte
     elif page=='gdp':rendered.selectbox[0].set_value(selected).run()
     rendered.date_input[0].set_value((start,end)).run()
     assert not rendered.exception and not rendered.error
-    payload=captured[-1]
+    payload=[item for item in captured if item['key'] != 'real_policy_download'][-1]
     assert payload['mime']=='text/csv' and payload['on_click']=='ignore'
     exported=pd.read_csv(BytesIO(payload['data']))
     assert len(exported)==expected_rows
@@ -240,7 +240,7 @@ def test_overview_and_detail_pages_share_five_cached_view_reads(monkeypatch):
         rendered=app('overview');rendered.run()
         assert not rendered.error and len(rendered.get('plotly_chart'))==4
         assert reader.call_count==5
-        for page in ('inflation','gdp','monetary','health'):
+        for page in ('inflation','gdp','monetary','health','correlations'):
             assert not app(page).error
         assert reader.call_count==5
     finally:queries._read_view.clear()
@@ -273,3 +273,38 @@ def test_monetary_caption_explains_bis_release_lag(frames):
     assert any('latest official BIS release' in caption.value
                and 'RBI DBIE' in caption.value
                and 'publication lag' in caption.value for caption in rendered.caption)
+
+
+def test_inflation_band_shapes_and_filtered_counts(frames):
+    rendered=app('inflation')
+    spec=json.loads(rendered.get('plotly_chart')[0].proto.spec)
+    assert any(shape.get('y0')==2 and shape.get('y1')==6 for shape in spec['layout']['shapes'])
+    assert any(shape.get('y0')==4 and shape['line'].get('dash')=='dash' for shape in spec['layout']['shapes'])
+    assert [metric.value for metric in rendered.metric]==['0','5','0']
+    rendered.multiselect[0].set_value([CPI_NEW]).run()
+    assert [metric.value for metric in rendered.metric]==['0','2','0']
+
+
+def test_real_policy_reference_and_export(frames,monkeypatch):
+    from io import BytesIO
+    from indiaeffect.ui import common
+    captured=[]
+    monkeypatch.setattr(common.st,'download_button',lambda *args,**kwargs:captured.append(kwargs))
+    rendered=app('monetary')
+    spec=json.loads(rendered.get('plotly_chart')[1].proto.spec)
+    assert spec['layout']['shapes'][0]['y0']==0
+    payload=[item for item in captured if item['key']=='real_policy_download'][-1]
+    exported=pd.read_csv(BytesIO(payload['data']))
+    assert (exported.real_policy_rate_pct==exported.repo_rate_pct-exported.cpi_inflation_yoy_pct).all()
+    assert set(exported.cpi_base_year)=={2012}
+
+
+def test_correlations_controls_and_empty_lag(frames):
+    rendered=app('correlations')
+    assert not rendered.exception and not rendered.error
+    assert rendered.metric[1].value=='3'
+    rendered.slider[0].set_value(12).run()
+    assert rendered.metric[1].value=='0' and rendered.info
+    rendered.selectbox[1].set_value('USD/INR monthly average vs CPI').run()
+    assert not rendered.slider and rendered.metric[1].value=='3'
+    assert any('does not imply causation' in item.value for item in rendered.caption)

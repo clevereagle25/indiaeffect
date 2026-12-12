@@ -93,7 +93,7 @@ def display_time(value: object, compact: bool = False) -> str:
     return pd.Timestamp(value).tz_convert("Asia/Kolkata").strftime("%d %b %y %H:%M" if compact else "%d %b %Y, %H:%M IST")
 
 
-def csv_download(frame: pd.DataFrame, filename: str, key: str) -> None:
+def csv_download(frame: pd.DataFrame, filename: str, key: str, label: str = "Download filtered CSV") -> None:
     """Export only the already-filtered view rows; no extra data access or rerun."""
-    st.download_button("Download filtered CSV", data=frame.to_csv(index=False).encode("utf-8"),
+    st.download_button(label, data=frame.to_csv(index=False).encode("utf-8"),
                        file_name=filename, mime="text/csv", key=key, on_click="ignore")

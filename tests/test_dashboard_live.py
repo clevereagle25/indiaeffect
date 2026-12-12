@@ -1,4 +1,5 @@
 """Optional live-view AppTest smoke tests; no external-source ingestion or writes."""
+from __future__ import annotations
 import os
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -7,7 +8,7 @@ from indiaeffect import queries
 pytestmark = pytest.mark.postgres
 
 
-@pytest.mark.parametrize("page,charts",[("overview",4),("inflation",1),("gdp",1),("monetary",3),("health",0)])
+@pytest.mark.parametrize("page,charts",[("overview",4),("inflation",1),("gdp",1),("monetary",4),("health",0),("correlations",1)])
 def test_each_page_renders_live_postgresql_views(monkeypatch,page,charts):
     url=os.getenv("DASHBOARD_LIVE_DATABASE_URL")
     if not url:

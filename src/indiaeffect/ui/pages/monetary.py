@@ -41,16 +41,25 @@ def render() -> None:
     monthly = filtered.drop_duplicates("month_start").sort_values("month_start")
     figure = go.Figure()
     line_trace(figure,monthly,"month_start","repo_rate_pct","Repo · last published in month",COLORS[0])
+    st.subheader("Policy rates")
+    st.caption("Repo data tracks the latest official BIS release, not a live RBI DBIE scrape. Very recent RBI policy announcements may appear with an upstream publication lag.")
+    st.plotly_chart(style_chart(figure,"Rate (%)"),key="policy_chart",width="stretch")
+    st.caption("Real policy rate = monthly last-published repo rate minus same-month CPI inflation. This is an approximate ex-post measure; missing overlaps stay blank.")
+    st.subheader("Real policy rate")
+    figure = go.Figure()
     for index,code in enumerate(codes):
         if basis != "All bases separately" and basis != code:
             continue
         group = filtered.loc[filtered["cpi_series_code"] == code]
         if not group.empty:
             line_trace(figure,group,"month_start","real_policy_rate_pct","Real policy · "+labels.get(code,str(code)),COLORS[(index+1)%len(COLORS)])
-    st.subheader("Policy rates")
-    st.caption("Repo data tracks the latest official BIS release, not a live RBI DBIE scrape. Very recent RBI policy announcements may appear with an upstream publication lag.")
-    st.plotly_chart(style_chart(figure,"Rate (%)"),key="policy_chart",width="stretch")
-    st.caption("Real policy rate = monthly last-published repo rate minus same-month CPI inflation. This is an approximate ex-post measure; missing overlaps stay blank.")
+    figure.add_hline(y=0, line_dash="dash", line_color="gray", line_width=1)
+    st.plotly_chart(style_chart(figure,"Real rate (%)"),key="real_policy_chart",width="stretch")
+    st.caption("Above zero: positive / tighter real-rate regime. Below zero: negative / accommodative real-rate regime. This descriptive ex-post measure alone does not establish the overall policy stance.")
+    real = filtered.loc[filtered["cpi_series_code"].notna() & filtered["real_policy_rate_pct"].notna()].copy()
+    if basis != "All bases separately":
+        real = real.loc[real["cpi_series_code"].eq(basis)]
+    csv_download(real,"indiaeffect_real_policy_rate.csv","real_policy_download",label="Download real policy rate CSV")
     left,right = st.columns(2)
     with left:
         st.subheader("USD / INR")

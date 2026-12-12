@@ -27,7 +27,7 @@ DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=re
 For local Streamlit secrets, copy `.streamlit/secrets.toml.example` to
 `.streamlit/secrets.toml` and replace the placeholders. The real secrets file is
 ignored by git. Streamlit Community Cloud can use the same top-level TOML secret;
-actual deployment is a later milestone. No database URL is displayed or logged.
+the live app is active. No database URL is displayed or logged.
 
 The standalone ingestion scripts retain their existing environment/`.env` behavior;
 Streamlit secrets support belongs only to the dashboard query layer.
@@ -40,6 +40,7 @@ Streamlit secrets support belongs only to the dashboard query layer.
 | Inflation | `vw_cpi_analytics` | Multi-series base selector, date range, separate Plotly CPI/rolling-average traces |
 | GDP | `vw_gdp_analytics` | Explicit MoSPI-base/FRED selector, date range, quarterly YoY bar chart |
 | Monetary & FX | `vw_monetary_monthly` | CPI-basis selector, date range, repo/real-policy chart, FX monthly-average and YoY charts, coverage table |
+| Correlations & Lags | `vw_monetary_monthly` | Single CPI base/segment, exact monthly lag alignment, Pearson r/n and paired CSV |
 | Pipeline Health | `vw_pipeline_health` | Compact status/time/rows/duration table; neutral historical caveats and actionable warnings |
 
 The Overview prefers current MoSPI CPI/GDP base series and labels them explicitly.
@@ -75,9 +76,9 @@ take up to one hour to appear. No UI control clears global caches on every rerun
 
 ## Presentation and missing values
 
-No economic window math is recomputed in Python. KPI differences, CPI rolling
+Economic growth and rolling-window math is computed in SQL. KPI differences, CPI rolling
 averages, GDP YoY, real policy rates and FX YoY all come from the SQL views.
-Pandas operations only select/sort/filter/format rows and draw missing positions.
+Python additionally counts inflation-band observations and computes descriptive correlations from calendar-aligned cached view rows.
 
 CPI traces remain separate per base **and** Back/Current segment. Plotly receives
 null positions for missing calendar months, with `connectgaps=False`, preventing
@@ -154,3 +155,22 @@ series selection, with no extra query or download-triggered rerun. Monetary expo
 retains displayed repo/FX months; when a specific CPI basis is selected, other CPI
 and real-policy fields are blanked rather than exporting the wrong basis. All-bases
 exports preserve labelled overlapping rows from the view.
+
+## v1.2 analytical upgrades
+
+Inflation shows the 2–6% reference tolerance band and dashed 4% target, with
+filtered counts below, within (inclusive boundaries) and above the band. Counts
+represent series-months; overlapping bases are counted separately.
+
+Monetary & FX has separate nominal and real-rate charts. The latter includes
+a zero reference line and a dedicated filtered CSV export. The existing
+`vw_monetary_monthly` already subtracts same-month CPI from repo separately for
+each labelled CPI base/segment. No sixth view or read-only grant is required.
+
+Correlations & Lags uses that same cached view and selects exactly one CPI
+base/segment. Repo lag L joins repo at t−L to CPI at t by exact calendar month,
+with both dates inside the selected range and segment. FX comparisons use
+same-month average or YoY change. Missing/nonfinite pairs are omitted without
+filling or interpolation. Pearson r requires at least three pairs and variation
+in both series; otherwise it is undefined. The paired sample and dates can be
+downloaded as CSV. Correlation is descriptive and does not imply causation.
