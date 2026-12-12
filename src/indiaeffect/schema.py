@@ -35,7 +35,7 @@ def execute_schema(connection: Connection, sql: str) -> None:
 
 ANALYTICS_VIEWS = (
     "vw_latest_kpis", "vw_cpi_analytics", "vw_gdp_analytics",
-    "vw_monetary_monthly", "vw_pipeline_health",
+    "vw_monetary_monthly", "vw_pipeline_health", "vw_cpi_components", "vw_iip_analytics",
 )
 
 

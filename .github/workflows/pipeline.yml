@@ -45,12 +45,16 @@ jobs:
             echo "::error::Schema setup failed. Check database connectivity, permissions, and SQL compatibility."
             exit 1
           fi
-      - name: Run all indicators
+      - name: Run all indicators (including bond, CPI components and IIP)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
-          if ! python scripts/run_pipeline.py; then
+          if [ -z "${FRED_API_KEY:-}" ]; then
+            echo "::error::Missing FRED_API_KEY repository secret. Official JSON bond ingestion requires it."
+            exit 1
+          fi
+          if ! python scripts/run_pipeline.py --dataset all; then
             echo "::error::Economic data pipeline failed. Review the sanitized dataset logs and pipeline health records."
             exit 1
           fi

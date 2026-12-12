@@ -139,8 +139,14 @@ WITH repo_ranked AS (
     FROM fx_monthly current_month
     LEFT JOIN fx_monthly previous_year
         ON previous_year.month_start = (current_month.month_start - INTERVAL '1 year')::date
+), bond_monthly AS (
+    SELECT o.period_start AS month_start, o.value AS bond_10y_yield_pct,
+           i.source AS bond_source, o.last_updated_at AS bond_last_updated_at
+    FROM indicators i JOIN indicator_observations o USING (indicator_id)
+    WHERE i.code = 'india_bond_10y' AND i.frequency = 'monthly'
 ), months AS (
-    SELECT month_start FROM repo_monthly
+    SELECT month_start FROM bond_monthly
+    UNION SELECT month_start FROM repo_monthly
     UNION SELECT month_start FROM fx_monthly
     UNION SELECT observation_date FROM vw_cpi_analytics
 )
@@ -154,10 +160,13 @@ SELECT m.month_start, r.repo_rate_pct, r.repo_observation_date, r.repo_source,
        c.inflation_yoy_pct AS cpi_inflation_yoy_pct,
        r.repo_rate_pct - c.inflation_yoy_pct AS real_policy_rate_pct,
        m.month_start = date_trunc('month', timezone('Asia/Kolkata', CURRENT_TIMESTAMP))::date
-           AS is_current_month
+           AS is_current_month,
+       b.bond_10y_yield_pct, b.bond_source, b.bond_last_updated_at,
+       b.bond_10y_yield_pct - r.repo_rate_pct AS bond_10y_minus_repo_pp
 FROM months m
 LEFT JOIN repo_monthly r USING (month_start)
 LEFT JOIN fx_aligned f USING (month_start)
+LEFT JOIN bond_monthly b USING (month_start)
 LEFT JOIN vw_cpi_analytics c ON c.observation_date = m.month_start;
 
 CREATE OR REPLACE VIEW vw_pipeline_health AS
@@ -174,3 +183,43 @@ SELECT dataset, run_id, status AS latest_run_status, started_at AS latest_run_st
        finished_at AS latest_run_finished_at, last_successful_run_at,
        rows_processed, rows_loaded, duration_seconds, warnings, error_message
 FROM ranked WHERE latest_rank = 1;
+
+-- Component rows never enter headline CPI, real rates or correlation inputs.
+CREATE OR REPLACE VIEW vw_cpi_components AS
+WITH selected AS (
+    SELECT i.indicator_id, i.code AS series_code, i.name, i.source, i.source_series_code,
+           substring(i.code from '_base_(2012|2024)_') AS base_year,
+           substring(i.code from '_(back|current)$') AS series_segment,
+           substring(i.code from '^cpi_component_(food|fuel|housing|misc)_') AS component,
+           o.period_start AS observation_date, o.value AS inflation_yoy_pct,
+           o.last_updated_at
+    FROM indicators i JOIN indicator_observations o USING (indicator_id)
+    WHERE i.frequency = 'monthly'
+      AND i.code ~ '^cpi_component_(food|fuel|housing|misc)_inflation_yoy_base_(2012|2024)_(back|current)$'
+)
+SELECT * FROM selected;
+
+CREATE OR REPLACE VIEW vw_iip_analytics AS
+WITH selected AS (
+    SELECT i.indicator_id, i.code AS series_code, i.name, i.source, i.source_series_code,
+           replace(substring(i.code from '_base_(2011_12|2022_23)$'), '_', '-') AS base_year,
+           substring(i.code from '^iip_growth_yoy_(general|mining|manufacturing|electricity_gas|electricity)_base_') AS sector,
+           o.period_start AS observation_date, o.value AS iip_yoy_growth_pct,
+           o.last_updated_at
+    FROM indicators i JOIN indicator_observations o USING (indicator_id)
+    WHERE i.frequency = 'monthly'
+      AND i.code ~ '^iip_growth_yoy_(general|mining|manufacturing|electricity_gas|electricity)_base_(2011_12|2022_23)$'
+), ordered AS (
+    SELECT *, LAG(iip_yoy_growth_pct) OVER series_time AS prior_growth,
+           LAG(observation_date) OVER series_time AS prior_date
+    FROM selected
+    WINDOW series_time AS (PARTITION BY indicator_id ORDER BY observation_date)
+)
+SELECT indicator_id, series_code, name, source, source_series_code, base_year, sector,
+       observation_date, iip_yoy_growth_pct,
+       CASE WHEN prior_date = (observation_date - INTERVAL '1 month')::date
+           THEN prior_growth END AS previous_month_growth_pct,
+       CASE WHEN prior_date = (observation_date - INTERVAL '1 month')::date
+           THEN iip_yoy_growth_pct - prior_growth END AS growth_change_pp,
+       last_updated_at
+FROM ordered;

@@ -1,4 +1,4 @@
-"""Read-only, cached access to the five approved PostgreSQL analytics views."""
+"""Read-only, cached access to the approved PostgreSQL analytics views."""
 import hashlib
 import logging
 import os
@@ -21,6 +21,8 @@ VIEW_SPECS = {
     "cpi": ("vw_cpi_analytics", "observation_date", "series_code"),
     "gdp": ("vw_gdp_analytics", "observation_date", "series_code"),
     "monetary": ("vw_monetary_monthly", "month_start", "cpi_series_code"),
+    "components": ("vw_cpi_components", "observation_date", "series_code"),
+    "iip": ("vw_iip_analytics", "observation_date", "series_code"),
     "health": ("vw_pipeline_health", None, None),
 }
 PUBLIC_ERROR = "Data is temporarily unavailable. Please try again later or contact the dashboard maintainer."
@@ -123,3 +125,11 @@ def monetary_monthly() -> pd.DataFrame:
 
 def pipeline_health() -> pd.DataFrame:
     return fetch_view("health")
+
+
+def cpi_components() -> pd.DataFrame:
+    return fetch_view("components")
+
+
+def iip_analytics() -> pd.DataFrame:
+    return fetch_view("iip")

@@ -142,3 +142,14 @@ def test_additive_logging_migration_can_run_twice(store):
         execute_schema(connection, sql)
     result = run_dataset("cpi", store, MagicMock(), AS_OF, lambda *_: [sample()])
     assert run_row(store, result.run_id)["duration_seconds"] >= 0
+
+
+@pytest.mark.parametrize('dataset',['bond','cpi_components','iip'])
+def test_new_dataset_failure_is_durable_without_partial_load(store,dataset):
+    item=sample()
+    bad=replace(item,observations=(replace(item.observations[0],value=Decimal('999')),))
+    result=run_dataset(dataset,store,MagicMock(),AS_OF,lambda *_:[bad])
+    row=run_row(store,result.run_id)
+    assert row['dataset']==dataset and row['status']=='failed'
+    assert 'bounds' in row['error_message'] and row['duration_seconds']>=0
+    assert observation_count(store)==0

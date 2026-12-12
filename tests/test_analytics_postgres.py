@@ -1,4 +1,5 @@
 """Analytics contracts and exact math in a transaction-local, rolled-back schema."""
+from __future__ import annotations
 import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -17,7 +18,9 @@ COLUMNS = {
     "vw_latest_kpis": "indicator_id series_code name frequency unit source source_series_code observation_date latest_value previous_observation_date previous_period_value period_over_period_change last_updated_at".split(),
     "vw_cpi_analytics": "indicator_id series_code name source source_series_code base_year series_segment observation_date inflation_yoy_pct previous_year_inflation_pct inflation_yoy_change_pp rolling_12m_avg_pct rolling_observation_count last_updated_at".split(),
     "vw_gdp_analytics": "indicator_id series_code name source source_series_code base_year series_kind observation_date calendar_year calendar_quarter gdp_yoy_growth_pct previous_quarter_growth_pct growth_change_pp last_updated_at".split(),
-    "vw_monetary_monthly": "month_start repo_rate_pct repo_observation_date repo_source repo_observation_count usd_inr_monthly_avg fx_observation_count fx_last_observation_date fx_source previous_year_monthly_avg usd_inr_yoy_pct cpi_series_code cpi_base_year cpi_series_segment cpi_source cpi_inflation_yoy_pct real_policy_rate_pct is_current_month".split(),
+    "vw_monetary_monthly": "month_start repo_rate_pct repo_observation_date repo_source repo_observation_count usd_inr_monthly_avg fx_observation_count fx_last_observation_date fx_source previous_year_monthly_avg usd_inr_yoy_pct cpi_series_code cpi_base_year cpi_series_segment cpi_source cpi_inflation_yoy_pct real_policy_rate_pct is_current_month bond_10y_yield_pct bond_source bond_last_updated_at bond_10y_minus_repo_pp".split(),
+    "vw_cpi_components": "indicator_id series_code name source source_series_code base_year series_segment component observation_date inflation_yoy_pct last_updated_at".split(),
+    "vw_iip_analytics": "indicator_id series_code name source source_series_code base_year sector observation_date iip_yoy_growth_pct previous_month_growth_pct growth_change_pp last_updated_at".split(),
     "vw_pipeline_health": "dataset run_id latest_run_status latest_run_started_at latest_run_finished_at last_successful_run_at rows_processed rows_loaded duration_seconds warnings error_message".split(),
 }
 CPI = "cpi_inflation_yoy_base_2012_current"
@@ -56,6 +59,11 @@ def seed(connection):
         average = 60 if year == 2014 else (72 if month == 1 else 78)
         fx += [(date(year,month,10),average-6), (date(year,month,20),average+6)]
     add("usd_inr", "daily", fx, "FRED/Federal Reserve")
+    add("india_bond_10y", "monthly", [(date(2014,1,1),10), (date(2014,3,1),11)])
+    for base in ("2012", "2024"):
+        add(f"cpi_component_food_inflation_yoy_base_{base}_current", "monthly", [(date(2014,1,1),12 if base=="2012" else 40)])
+    for base in ("2011_12", "2022_23"):
+        add(f"iip_growth_yoy_general_base_{base}", "monthly", [(date(2014,1,1),1), (date(2014,2,1),3 if base=="2011_12" else 20), (date(2014,4,1),4)])
     start = datetime(2020,1,1,tzinfo=timezone.utc)
     runs = [
         ("cpi","success",start,start+timedelta(seconds=10),10,8,None,'[]'),
@@ -131,7 +139,7 @@ def test_latest_kpi_partition_and_change_math(analytics):
     row = one(connection,"SELECT * FROM vw_latest_kpis WHERE series_code=:code",code=CPI)
     assert row["observation_date"] == date(2015,12,1)
     assert (row["latest_value"],row["previous_period_value"],row["period_over_period_change"]) == (24,23,1)
-    assert connection.exec_driver_sql("SELECT count(*) FROM vw_latest_kpis").scalar_one() == 8
+    assert connection.exec_driver_sql("SELECT count(*) FROM vw_latest_kpis").scalar_one() == 13
     new = one(connection,"SELECT * FROM vw_latest_kpis WHERE series_code=:code",code=CPI_NEW)
     assert new["previous_period_value"] is None
 
@@ -269,3 +277,32 @@ def test_real_rate_all_rows_match_same_month_cpi_without_base_blending(analytics
         assert cpi['base_year'] == row['cpi_base_year']
         assert cpi['series_segment'] == row['cpi_series_segment']
         assert cpi['inflation_yoy_pct'] == row['cpi_inflation_yoy_pct']
+
+
+def test_bond_spread_exact_month_and_missing_match(analytics):
+    connection,_ = analytics
+    row = one(connection,"SELECT * FROM vw_monetary_monthly WHERE month_start=:month",month=date(2014,1,1))
+    assert row['bond_10y_yield_pct'] == 10 and row['bond_10y_minus_repo_pp'] == 1
+    row = one(connection,"SELECT * FROM vw_monetary_monthly WHERE month_start=:month",month=date(2014,3,1))
+    assert row['bond_10y_yield_pct'] == 11 and row['bond_10y_minus_repo_pp'] is None
+    row = one(connection,"SELECT * FROM vw_monetary_monthly WHERE month_start=:month",month=date(2014,2,1))
+    assert row['bond_10y_yield_pct'] is None and row['bond_10y_minus_repo_pp'] is None
+
+
+def test_components_never_pollute_headline_or_real_rate(analytics):
+    connection,_ = analytics
+    rows = connection.exec_driver_sql("SELECT * FROM vw_cpi_components ORDER BY base_year").mappings().all()
+    assert [row['inflation_yoy_pct'] for row in rows] == [12,40]
+    assert [row['base_year'] for row in rows] == ['2012','2024']
+    assert all(row['component']=='food' and row['series_segment']=='current' for row in rows)
+    row = one(connection,"SELECT * FROM vw_monetary_monthly WHERE month_start=:month",month=date(2014,1,1))
+    assert row['cpi_inflation_yoy_pct']==1 and row['real_policy_rate_pct']==8
+
+
+def test_iip_windows_keep_bases_and_calendar_gaps_separate(analytics):
+    connection,_ = analytics
+    for base,change in [('2011-12',2),('2022-23',19)]:
+        row = one(connection,"SELECT * FROM vw_iip_analytics WHERE base_year=:base AND observation_date=:month",base=base,month=date(2014,2,1))
+        assert row['previous_month_growth_pct']==1 and row['growth_change_pp']==change
+        row = one(connection,"SELECT * FROM vw_iip_analytics WHERE base_year=:base AND observation_date=:month",base=base,month=date(2014,4,1))
+        assert row['previous_month_growth_pct'] is None and row['growth_change_pp'] is None

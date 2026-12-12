@@ -128,3 +128,20 @@ FRED transport now prefers the official JSON API whenever `FRED_API_KEY` is
 configured in the environment or CLI-loaded `.env`. It uses 5/20-second connect/read
 inactivity limits and two retries; keyless CSV remains the unconfigured fallback.
 Both transports feed the same GDP/FX transforms. See `deployment.md` for details.
+
+
+## v1.2 official API datasets
+
+Run `--dataset bond`, `--dataset cpi_components` or `--dataset iip`; `all` includes
+all seven datasets. Bond requires `FRED_API_KEY` and uses the shared JSON client.
+All use the existing atomic validation/upsert/run-log boundary. Engineering bounds
+are bond 0–30%, component inflation −50–100%, IIP growth −100–500%; freshness
+thresholds are 100, 75 and 100 days respectively. Bounds are broad sanity gates,
+not statistical limits or economic forecasts. Verified historical ends suppress
+staleness for discontinued base segments. Coverage caveats remain persisted and
+are shown neutrally in Pipeline Health; new failures remain errors.
+
+See [verified contracts](data_sources.md#v12-official-api-expansion--verified-12-december-2026)
+for exact source-labelled omissions. Only published YoY values are ingested; no
+weighting, backfilling or cross-base derivation is performed. The April 2021 IIP
+source nulls are explicitly permitted gaps, while all other nulls/gaps block loads.

@@ -1,4 +1,5 @@
 """Orchestrate extraction, validation gates, atomic loading, and run status."""
+from __future__ import annotations
 import argparse
 import logging
 from datetime import date, datetime
@@ -15,12 +16,13 @@ from indiaeffect.loader import PostgresStore
 from indiaeffect.logging_config import configure_logging
 from indiaeffect.models import DataError, RunResult, Series
 from indiaeffect.schema import PROJECT_ROOT
-from indiaeffect.sources import cpi, fx, gdp, repo
+from indiaeffect.sources import bond, cpi, cpi_components, fx, gdp, iip, repo
 from indiaeffect.sources.common import HttpClient
 from indiaeffect.validation import validate
 
 logger = logging.getLogger(__name__)
 EXTRACTORS: dict[str, Callable[[HttpClient, date], list[Series]]] = {
+    "bond": bond.extract, "cpi_components": cpi_components.extract, "iip": iip.extract,
     "cpi": cpi.extract, "gdp": gdp.extract, "repo": repo.extract, "fx": fx.extract,
 }
 

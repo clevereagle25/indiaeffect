@@ -1,4 +1,5 @@
 """Separate operational alerts from known historical source caveats."""
+from __future__ import annotations
 from datetime import date
 import re
 
@@ -12,13 +13,17 @@ def source_notice(dataset: str, message: str, as_of: date | None = None) -> tupl
     """Classify a persisted note without changing the original pipeline history."""
     message = safe_warning(message)
     lower = message.lower()
-    if dataset.lower() == "cpi":
+    if dataset.lower() in {"cpi", "cpi_components"}:
         historical_2013 = "inflation unavailable" in lower and "2013" in lower
         dates = set(re.findall(r"\d{4}-\d{2}-\d{2}", message))
         historical_2020 = ("source-labelled unavailable inflation omitted" in lower
                            and bool(dates) and dates <= {"2020-04-01", "2020-05-01"})
         if historical_2013 or historical_2020:
             return "info", message
+    if (dataset.lower() == "cpi_components" and message.startswith("Component Back histories")) or (dataset.lower() == "iip" and message.startswith("Base 2011-12 starts")):
+        return "info", message
+    if dataset.lower() == "iip" and "source-labelled unavailable IIP growth omitted at 2021-04-01" in message:
+        return "info", message
     if dataset.lower() == "repo":
         match = re.search(r"rbi_repo_rate: stale, latest (\d{4}-\d{2}-\d{2})", message)
         if match:

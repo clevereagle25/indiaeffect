@@ -37,10 +37,11 @@ Streamlit secrets support belongs only to the dashboard query layer.
 | Page | PostgreSQL view | Behavior |
 |---|---|---|
 | Overview | `vw_latest_kpis`, `vw_pipeline_health` | Four KPI cards, a cached five-year 2×2 trend grid, all-series details, and operational refresh alerts |
-| Inflation | `vw_cpi_analytics` | Multi-series base selector, date range, separate Plotly CPI/rolling-average traces |
+| Inflation | `vw_cpi_analytics`, `vw_cpi_components` | Multi-series base selector, date range, separate Plotly CPI/rolling-average traces |
 | GDP | `vw_gdp_analytics` | Explicit MoSPI-base/FRED selector, date range, quarterly YoY bar chart |
 | Monetary & FX | `vw_monetary_monthly` | CPI-basis selector, date range, repo/real-policy chart, FX monthly-average and YoY charts, coverage table |
 | Correlations & Lags | `vw_monetary_monthly` | Single CPI base/segment, exact monthly lag alignment, Pearson r/n and paired CSV |
+| Growth & Activity | `vw_iip_analytics` | Published monthly General/sectoral IIP YoY, independent base selector and CSV |
 | Pipeline Health | `vw_pipeline_health` | Compact status/time/rows/duration table; neutral historical caveats and actionable warnings |
 
 The Overview prefers current MoSPI CPI/GDP base series and labels them explicitly.
@@ -57,7 +58,7 @@ successful run does not imply the upstream economic observations are current.
 ## Query/cache boundary
 
 `src/indiaeffect/queries.py` contains the only dashboard database reads. Its fixed
-registry permits exactly the five analytics views. SQL filter values use bound
+registry permits exactly the seven analytics views. SQL filter values use bound
 parameters; view/column identifiers come from the registry, never widget input.
 Each connection begins a PostgreSQL **read-only transaction**. The dashboard never
 reads ingestion base tables, runs migrations, or fetches external provider data.
@@ -174,3 +175,20 @@ same-month average or YoY change. Missing/nonfinite pairs are omitted without
 filling or interpolation. Pearson r requires at least three pairs and variation
 in both series; otherwise it is undefined. The paired sample and dates can be
 downloaded as CSV. Correlation is descriptive and does not imply causation.
+
+
+## v1.2 official API expansion
+
+The Inflation page includes an independent component breakdown with its own
+series/date controls and CSV; headline CPI remains the only input to real policy
+rates and correlations. The Monetary & FX page adds a fifth chart for published
+monthly 10Y yields and exact-month 10Y-minus-repo spreads, with its own CSV.
+Growth & Activity is the seventh page and reads published IIP YoY growth only.
+
+The query allowlist now has seven views. Overview still uses its five original
+cached reads; visiting every page fills seven caches total. No chart calls an
+external API. Two new view grants are manual administrator work for an existing
+Cloud read-only role (see deployment instructions); no roles or credentials are
+changed by schema application. Pipeline Health and the Overview refresh banner
+track all seven datasets. Exact source-null IIP April 2021 and known component
+coverage notices appear as neutral information; actual failed attempts stay errors.

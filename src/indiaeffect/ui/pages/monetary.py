@@ -71,6 +71,15 @@ def render() -> None:
         yoy = go.Figure()
         line_trace(yoy,monthly,"month_start","usd_inr_yoy_pct","USD/INR YoY change",COLORS[2])
         st.plotly_chart(style_chart(yoy,"Change (%)"),key="fx_yoy_chart",width="stretch")
+    st.subheader("10Y bond yield & term spread")
+    bond = go.Figure()
+    line_trace(bond,monthly,"month_start","bond_10y_yield_pct","10Y yield · OECD via FRED",COLORS[0])
+    line_trace(bond,monthly,"month_start","bond_10y_minus_repo_pp","10Y − repo spread (pp)",COLORS[2])
+    bond.add_hline(y=0,line_dash="dash",line_color="gray",line_width=1)
+    st.plotly_chart(style_chart(bond,"Yield (%) / spread (pp)"),key="bond_chart",width="stretch")
+    bond_columns = ["month_start","bond_10y_yield_pct","bond_10y_minus_repo_pp","bond_source","bond_last_updated_at","repo_rate_pct","repo_observation_date"]
+    csv_download(monthly[bond_columns],"indiaeffect_bond_spread.csv","bond_download",label="Download bond yield & spread CSV")
+    st.caption("Published monthly 10Y yield minus the last published repo observation in the same month; differing within-month conventions mean this is an approximate term spread. Missing matches remain blank; neither series is carried forward.")
     st.caption("FX averages use published daily observations only. Positive USD/INR growth means more rupees per dollar. Repo: BIS/RBI. FX: Federal Reserve H.10 via FRED.")
     st.warning("Months may be partial, especially the current month or the final month of a stale feed. Check the coverage dates and Pipeline Health before comparing periods.")
     with st.expander("Monthly coverage"):

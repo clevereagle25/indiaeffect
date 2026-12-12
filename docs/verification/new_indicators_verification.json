@@ -1,0 +1,439 @@
+{
+  "checked_at": "2026-12-12T05:22:31.757600+00:00",
+  "datasets": {
+    "bond": {
+      "runs": [
+        {
+          "dataset": "bond",
+          "run_id": 25,
+          "status": "success",
+          "rows_processed": 178,
+          "rows_loaded": 0,
+          "warnings": [],
+          "error": null
+        },
+        {
+          "dataset": "bond",
+          "run_id": 26,
+          "status": "success",
+          "rows_processed": 178,
+          "rows_loaded": 0,
+          "warnings": [],
+          "error": null
+        }
+      ]
+    },
+    "cpi_components": {
+      "runs": [
+        {
+          "dataset": "cpi_components",
+          "run_id": 27,
+          "status": "success",
+          "rows_processed": 661,
+          "rows_loaded": 0,
+          "warnings": [
+            "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+            "cpi_component_food_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_fuel_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_housing_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_misc_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01"
+          ],
+          "error": null
+        },
+        {
+          "dataset": "cpi_components",
+          "run_id": 28,
+          "status": "success",
+          "rows_processed": 661,
+          "rows_loaded": 0,
+          "warnings": [
+            "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+            "cpi_component_food_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_fuel_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_housing_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+            "cpi_component_misc_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01"
+          ],
+          "error": null
+        }
+      ]
+    },
+    "iip": {
+      "runs": [
+        {
+          "dataset": "iip",
+          "run_id": 29,
+          "status": "success",
+          "rows_processed": 840,
+          "rows_loaded": 840,
+          "warnings": [
+            "Base 2011-12 starts Apr 2012 and ends Mar 2026. Base 2022-23 starts Apr 2023; Mining & Quarrying and Electricity & Gas Supply are separately labelled classifications.",
+            "iip_growth_yoy_general_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_mining_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_manufacturing_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_electricity_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01"
+          ],
+          "error": null
+        },
+        {
+          "dataset": "iip",
+          "run_id": 30,
+          "status": "success",
+          "rows_processed": 840,
+          "rows_loaded": 0,
+          "warnings": [
+            "Base 2011-12 starts Apr 2012 and ends Mar 2026. Base 2022-23 starts Apr 2023; Mining & Quarrying and Electricity & Gas Supply are separately labelled classifications.",
+            "iip_growth_yoy_general_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_mining_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_manufacturing_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01",
+            "iip_growth_yoy_electricity_base_2011_12: source-labelled unavailable IIP growth omitted at 2021-04-01"
+          ],
+          "error": null
+        }
+      ]
+    }
+  },
+  "sources_verified_before_ingestion": true,
+  "earlier_verification": {
+    "checked_at": "2026-12-12T05:20:44.280057+00:00",
+    "datasets": {
+      "bond": {
+        "runs": [
+          {
+            "dataset": "bond",
+            "run_id": 20,
+            "status": "success",
+            "rows_processed": 178,
+            "rows_loaded": 178,
+            "warnings": [],
+            "error": null
+          },
+          {
+            "dataset": "bond",
+            "run_id": 21,
+            "status": "success",
+            "rows_processed": 178,
+            "rows_loaded": 0,
+            "warnings": [],
+            "error": null
+          }
+        ]
+      },
+      "cpi_components": {
+        "runs": [
+          {
+            "dataset": "cpi_components",
+            "run_id": 22,
+            "status": "success",
+            "rows_processed": 661,
+            "rows_loaded": 661,
+            "warnings": [
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_food_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_fuel_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_housing_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_misc_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012."
+            ],
+            "error": null
+          },
+          {
+            "dataset": "cpi_components",
+            "run_id": 23,
+            "status": "success",
+            "rows_processed": 661,
+            "rows_loaded": 0,
+            "warnings": [
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_food_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_fuel_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_housing_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "cpi_component_misc_inflation_yoy_base_2012_current: source-labelled unavailable inflation omitted at 2020-04-01, 2020-05-01",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012.",
+              "Component Back histories end in Dec 2012 (Housing May 2013); no bridging to Current Jan 2014. Base-2024 classifications differ from base 2012."
+            ],
+            "error": null
+          }
+        ]
+      },
+      "iip": {
+        "runs": [
+          {
+            "dataset": "iip",
+            "run_id": 24,
+            "status": "failed",
+            "rows_processed": 0,
+            "rows_loaded": 0,
+            "warnings": [],
+            "error": "Missing or invalid numeric field: growth_rate"
+          }
+        ]
+      }
+    },
+    "sources_verified_before_ingestion": true,
+    "series": [
+      {
+        "code": "cpi_component_food_inflation_yoy_base_2012_back",
+        "rows": 12,
+        "first_date": "2012-01-01",
+        "last_date": "2012-12-01"
+      },
+      {
+        "code": "cpi_component_food_inflation_yoy_base_2012_current",
+        "rows": 142,
+        "first_date": "2014-01-01",
+        "last_date": "2025-12-01"
+      },
+      {
+        "code": "cpi_component_food_inflation_yoy_base_2024_current",
+        "rows": 10,
+        "first_date": "2026-01-01",
+        "last_date": "2026-10-01"
+      },
+      {
+        "code": "cpi_component_fuel_inflation_yoy_base_2012_back",
+        "rows": 12,
+        "first_date": "2012-01-01",
+        "last_date": "2012-12-01"
+      },
+      {
+        "code": "cpi_component_fuel_inflation_yoy_base_2012_current",
+        "rows": 142,
+        "first_date": "2014-01-01",
+        "last_date": "2025-12-01"
+      },
+      {
+        "code": "cpi_component_fuel_inflation_yoy_base_2024_current",
+        "rows": 10,
+        "first_date": "2026-01-01",
+        "last_date": "2026-10-01"
+      },
+      {
+        "code": "cpi_component_housing_inflation_yoy_base_2012_back",
+        "rows": 17,
+        "first_date": "2012-01-01",
+        "last_date": "2013-05-01"
+      },
+      {
+        "code": "cpi_component_housing_inflation_yoy_base_2012_current",
+        "rows": 142,
+        "first_date": "2014-01-01",
+        "last_date": "2025-12-01"
+      },
+      {
+        "code": "cpi_component_housing_inflation_yoy_base_2024_current",
+        "rows": 10,
+        "first_date": "2026-01-01",
+        "last_date": "2026-10-01"
+      },
+      {
+        "code": "cpi_component_misc_inflation_yoy_base_2012_back",
+        "rows": 12,
+        "first_date": "2012-01-01",
+        "last_date": "2012-12-01"
+      },
+      {
+        "code": "cpi_component_misc_inflation_yoy_base_2012_current",
+        "rows": 142,
+        "first_date": "2014-01-01",
+        "last_date": "2025-12-01"
+      },
+      {
+        "code": "cpi_component_misc_inflation_yoy_base_2024_current",
+        "rows": 10,
+        "first_date": "2026-01-01",
+        "last_date": "2026-10-01"
+      },
+      {
+        "code": "india_bond_10y",
+        "rows": 178,
+        "first_date": "2012-01-01",
+        "last_date": "2026-10-01"
+      }
+    ],
+    "view_counts": {
+      "vw_cpi_components": 661,
+      "vw_iip_analytics": 0,
+      "vw_monetary_monthly": 180
+    },
+    "term_spread_matched_months": 178,
+    "idempotent_second_runs": false
+  },
+  "series": [
+    {
+      "code": "cpi_component_food_inflation_yoy_base_2012_back",
+      "rows": 12,
+      "first_date": "2012-01-01",
+      "last_date": "2012-12-01"
+    },
+    {
+      "code": "cpi_component_food_inflation_yoy_base_2012_current",
+      "rows": 142,
+      "first_date": "2014-01-01",
+      "last_date": "2025-12-01"
+    },
+    {
+      "code": "cpi_component_food_inflation_yoy_base_2024_current",
+      "rows": 10,
+      "first_date": "2026-01-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "cpi_component_fuel_inflation_yoy_base_2012_back",
+      "rows": 12,
+      "first_date": "2012-01-01",
+      "last_date": "2012-12-01"
+    },
+    {
+      "code": "cpi_component_fuel_inflation_yoy_base_2012_current",
+      "rows": 142,
+      "first_date": "2014-01-01",
+      "last_date": "2025-12-01"
+    },
+    {
+      "code": "cpi_component_fuel_inflation_yoy_base_2024_current",
+      "rows": 10,
+      "first_date": "2026-01-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "cpi_component_housing_inflation_yoy_base_2012_back",
+      "rows": 17,
+      "first_date": "2012-01-01",
+      "last_date": "2013-05-01"
+    },
+    {
+      "code": "cpi_component_housing_inflation_yoy_base_2012_current",
+      "rows": 142,
+      "first_date": "2014-01-01",
+      "last_date": "2025-12-01"
+    },
+    {
+      "code": "cpi_component_housing_inflation_yoy_base_2024_current",
+      "rows": 10,
+      "first_date": "2026-01-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "cpi_component_misc_inflation_yoy_base_2012_back",
+      "rows": 12,
+      "first_date": "2012-01-01",
+      "last_date": "2012-12-01"
+    },
+    {
+      "code": "cpi_component_misc_inflation_yoy_base_2012_current",
+      "rows": 142,
+      "first_date": "2014-01-01",
+      "last_date": "2025-12-01"
+    },
+    {
+      "code": "cpi_component_misc_inflation_yoy_base_2024_current",
+      "rows": 10,
+      "first_date": "2026-01-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "iip_growth_yoy_electricity_base_2011_12",
+      "rows": 167,
+      "first_date": "2012-04-01",
+      "last_date": "2026-03-01"
+    },
+    {
+      "code": "iip_growth_yoy_electricity_gas_base_2022_23",
+      "rows": 43,
+      "first_date": "2023-04-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "iip_growth_yoy_general_base_2011_12",
+      "rows": 167,
+      "first_date": "2012-04-01",
+      "last_date": "2026-03-01"
+    },
+    {
+      "code": "iip_growth_yoy_general_base_2022_23",
+      "rows": 43,
+      "first_date": "2023-04-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "iip_growth_yoy_manufacturing_base_2011_12",
+      "rows": 167,
+      "first_date": "2012-04-01",
+      "last_date": "2026-03-01"
+    },
+    {
+      "code": "iip_growth_yoy_manufacturing_base_2022_23",
+      "rows": 43,
+      "first_date": "2023-04-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "iip_growth_yoy_mining_base_2011_12",
+      "rows": 167,
+      "first_date": "2012-04-01",
+      "last_date": "2026-03-01"
+    },
+    {
+      "code": "iip_growth_yoy_mining_base_2022_23",
+      "rows": 43,
+      "first_date": "2023-04-01",
+      "last_date": "2026-10-01"
+    },
+    {
+      "code": "india_bond_10y",
+      "rows": 178,
+      "first_date": "2012-01-01",
+      "last_date": "2026-10-01"
+    }
+  ],
+  "view_counts": {
+    "vw_cpi_components": 661,
+    "vw_iip_analytics": 840,
+    "vw_monetary_monthly": 180
+  },
+  "term_spread_matched_months": 178,
+  "idempotent_second_runs": true,
+  "pytest": {
+    "Python 3.14": {
+      "passed": 256,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "Python 3.11": {
+      "passed": 256,
+      "skipped": 0,
+      "exit_code": 0
+    }
+  },
+  "live_apptest_pages": [
+    "overview",
+    "inflation",
+    "gdp",
+    "activity",
+    "monetary",
+    "correlations",
+    "health"
+  ],
+  "manual_role_template_executed": false,
+  "workflow_yaml_validation": "Both workflows parsed and deployment/secret-scope contracts passed in pytest",
+  "new_rows_total": 1679
+}

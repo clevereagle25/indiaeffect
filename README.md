@@ -16,7 +16,7 @@ stale policy rate as current, or drawing through missing inflation observations.
 
 Indiaeffect makes those decisions explicit. It ingests **CPI inflation, real GDP
 YoY growth, the RBI repo rate and USD/INR**, validates data before loading, preserves
-source/base identity, and serves a six-page dashboard from pre-computed SQL views.
+source/base identity, and serves a seven-page dashboard from pre-computed SQL views.
 Built as a portfolio project for **Data Analyst / Data Engineer** roles.
 
 **Stack:** Python · pandas · requests · SQLAlchemy · PostgreSQL · SQL window
@@ -43,10 +43,10 @@ flowchart LR
     V -->|invalid| R["Pipeline run log<br/>status · rows · duration · warnings"]
     L --> D["Series catalogue + observations"]
     L --> R
-    D --> Q["Five SQL analytics views<br/>CTEs · LAG · rolling AVG"]
+    D --> Q["Seven SQL analytics views<br/>CTEs · LAG · rolling AVG"]
     R --> Q
     Q --> C["Read-only SQLAlchemy queries<br/>one-hour data cache"]
-    C --> U["Streamlit + Plotly<br/>six dashboard pages"]
+    C --> U["Streamlit + Plotly<br/>seven dashboard pages"]
 ```
 
 The scheduled workflow is implemented in this repository. Configuration and
@@ -55,7 +55,7 @@ operating instructions are in the [deployment guide](docs/deployment.md).
 ## Verified data sources
 
 Requests and fields were checked against provider documentation and live responses
-on 10–11 December 2026. Full coverage details and reproducible URLs are in
+on 10–12 December 2026. Full coverage details and reproducible URLs are in
 [`docs/data_sources.md`](docs/data_sources.md).
 
 | Indicator | Provider / exact example request | Frequency | Authentication / caveat |
@@ -65,7 +65,11 @@ on 10–11 December 2026. Full coverage details and reproducible URLs are in
 | RBI repo rate | [BIS `WS_CBPOL/D.IN`](https://stats.bis.org/api/v1/data/WS_CBPOL/D.IN?startPeriod=2012-01-01&format=csvfile) | Daily | No key for tested SDMX CSV; source lag is exposed as a warning |
 | USD/INR | [FRED `DEXINUS`](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXINUS&cosd=2012-01-01) | Daily | Keyless CSV download; INR per USD, Federal Reserve H.10 noon rate; not a live trading quote |
 
-FRED ingestion prefers its official JSON API when `FRED_API_KEY` is configured;
+| India 10Y government bond yield | [FRED JSON `INDIRLTLT01STM`](https://api.stlouisfed.org/fred/series/observations?series_id=INDIRLTLT01STM&file_type=json&observation_start=2012-01-01) | Monthly | API key required; OECD percent, NSA; 178 rows Jan 2012–Oct 2026 |
+| CPI components | [MoSPI 2012 groups](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Current&year=2025&state_code=99&sector_code=3&group_code=1,4,5,6&subgroup_code=1.99,4.99,5.99,6.99&limit=100) | Monthly | Guest; 12 distinct base/segment/component series, 661 rows; newer classifications differ; no synthetic core |
+| IIP YoY growth | [MoSPI monthly IIP](https://api.mospi.gov.in/api/iip/getIIPData?frequency=Monthly&base_year=2022-23&year=2026&category_code=1,2,3,4,12,13,14&limit=200) | Monthly | Guest; General plus three sectors per base; published growth, separate bases, known Apr 2021 nulls omitted |
+
+Bond ingestion requires the official FRED JSON API and `FRED_API_KEY`; the scheduled workflow checks this secret before ingestion. GDP/FX ingestion prefers its official JSON API when `FRED_API_KEY` is configured;
 otherwise it uses the keyless CSV downloads listed above. Configure the key as a
 GitHub Actions secret for cloud ingestion (see the deployment guide). No RBI DBIE scraping or paid data service is used. Free access does not
 remove provider attribution/licensing requirements.
@@ -109,13 +113,14 @@ install; no editable install or `PYTHONPATH` adjustment is needed.
 | Page | What it shows | View |
 |---|---|---|
 | Overview | Latest KPIs, source/date labels, five-year trend grid and operational refresh alerts | `vw_latest_kpis`, `vw_pipeline_health` |
-| Inflation | Monthly inflation and complete 12-month average with base/date filters | `vw_cpi_analytics` |
+| Inflation | Headline CPI band/rolling average plus independent component breakdown and CSV | `vw_cpi_analytics`, `vw_cpi_components` |
 | GDP | Quarterly YoY growth with explicit MoSPI-base or FRED selection | `vw_gdp_analytics` |
 | Monetary & FX | Monthly repo, separate real-rate chart and CSV, USD/INR average and YoY movement | `vw_monetary_monthly` |
+| Growth & Activity | Published monthly IIP YoY; independent bases/sector selector and filtered CSV | `vw_iip_analytics` |
 | Correlations & Lags | Single-base CPI comparisons with repo lags (0–12 months) or FX; Pearson r, sample size and aligned CSV | `vw_monetary_monthly` |
 | Pipeline Health | Compact status table, neutral historical caveats, and actionable warnings | `vw_pipeline_health` |
 
-Streamlit reads **only these five views** in read-only transactions. Window math
+Streamlit reads **only these seven views** in read-only transactions. Window math
 lives in PostgreSQL; UI interactions filter cached results rather than repeatedly
 querying the database. Detailed contracts: [analytics](docs/analytics.md),
 [pipeline](docs/pipeline.md), [dashboard](docs/dashboard.md).
@@ -206,7 +211,7 @@ tests/              Offline, PostgreSQL and Streamlit AppTest coverage
 docs/               Source contracts, deployment guide, verification and resume bullets
 ```
 
-MVP scope is deliberately limited to four indicators. Scheduled ingestion and hosted deployment use the account configuration
+The original four-indicator MVP now includes bond yields, published CPI components and IIP growth. Scheduled ingestion and hosted deployment use the account configuration
 described in the deployment guide; rate limits, upstream revisions,
 source staleness, partial months, unfrozen dependencies and the absence of revision
 history remain documented limitations. [Resume bullets](docs/resume_bullets.md).
@@ -223,7 +228,7 @@ all three detailed indicator pages export their filtered data as CSV.
 [Verification receipts](docs/verification/) are grouped separately from guides.
 Both workflows use Node 24-compatible `actions/checkout@v7` and
 `actions/setup-python@v7`. Streamlit can use a dedicated login with SELECT on only
-the five analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
+the seven analytics views; follow the [manual role procedure](docs/deployment.md#manual-least-privilege-streamlit-role).
 `sql/04_readonly_role.sql` contains no credentials and is excluded from automatic
 schema application. GitHub ingestion retains its separate write-capable credential.
 
@@ -236,3 +241,24 @@ calendar-month matches within one selected CPI segment and date range, never
 interpolation or cross-base stitching. Pearson r is descriptive, requires at
 least three varying pairs, and does not imply causation. All features reuse
 the existing five cached SQL views, with no new API or database privileges.
+
+### v1.2 official API expansion
+
+Seven dataset runs now cover `cpi`, `gdp`, `repo`, `fx`, `bond`, `cpi_components`
+and `iip`. The component breakdown reads `vw_cpi_components` separately from
+headline CPI, so component values cannot enter real-rate or correlation math.
+The monetary view adds the published monthly 10Y yield and exact-month
+`bond_10y_minus_repo_pp`; no repo carry-forward is used. The yield is monthly,
+while repo is last-published within the month, so the spread is approximate.
+
+[Live source verification](docs/verification/new_sources_verification.json) and
+[load/idempotency verification](docs/verification/new_indicators_verification.json)
+record the exact contracts, per-series counts and run IDs. These receipts document
+local verification; deployment of this update still requires publishing the code
+and manually granting the two new views to an existing Streamlit read-only role.
+
+
+Verified v1.2 expansion locally: **178 bond observations, 661 CPI component
+observations and 840 IIP observations** (1,679 total across 21 new series).
+Second runs inserted/changed zero rows. **256 tests passed on both Python 3.11
+and 3.14**, including PostgreSQL math/run logs and all seven live AppTest pages.

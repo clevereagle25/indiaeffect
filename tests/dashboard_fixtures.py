@@ -1,4 +1,5 @@
 """Synthetic analytics-view results for offline dashboard tests (not real data)."""
+from __future__ import annotations
 from datetime import date
 import pandas as pd
 
@@ -29,6 +30,7 @@ def sample_frames():
             ("usd_inr","USD/INR",80.0,0.3,"INR per USD","FRED/Federal Reserve"))
     ])
     monetary = pd.DataFrame([dict(month_start=date(2024,m,1),repo_rate_pct=8.0,repo_observation_date=date(2024,m,25),
+        bond_10y_yield_pct=9.0,bond_10y_minus_repo_pp=1.0,bond_source="FRED/OECD",bond_last_updated_at=now,
         repo_observation_count=20,usd_inr_monthly_avg=60.0,usd_inr_yoy_pct=None if m==1 else 2.0,
         fx_observation_count=20,fx_last_observation_date=date(2024,m,25),cpi_series_code=CPI_OLD,
         cpi_base_year="2012",cpi_series_segment="current",cpi_inflation_yoy_pct=5.0,real_policy_rate_pct=3.0,is_current_month=False)
@@ -36,5 +38,7 @@ def sample_frames():
     health = pd.DataFrame([dict(dataset=dataset,latest_run_status="success",latest_run_started_at=now,
         latest_run_finished_at=now,last_successful_run_at=now,rows_processed=10,rows_loaded=0,duration_seconds=1.5,
         warnings=["Source stale: latest observation is older than policy"] if dataset=="repo" else [],error_message=None)
-        for dataset in ("cpi","gdp","repo","fx")])
-    return dict(latest=latest,cpi=cpi,gdp=gdp,monetary=monetary,health=health)
+        for dataset in ("cpi","gdp","repo","fx","bond","cpi_components","iip")])
+    components = pd.DataFrame([dict(series_code=f"cpi_component_food_inflation_yoy_base_{base}_current",name=f"Food · CPI {base}",base_year=base,series_segment="current",component="food",source="MoSPI",observation_date=date(2026,m,1),inflation_yoy_pct=float(m)) for base in ("2012","2024") for m in (1,2)])
+    iip = pd.DataFrame([dict(series_code=f"iip_growth_yoy_general_base_{base}",name=f"IIP General {base}",base_year=base.replace("_","-"),sector="general",source="MoSPI",observation_date=date(2026,m,1),iip_yoy_growth_pct=float(m)) for base in ("2011_12","2022_23") for m in (1,2)])
+    return dict(latest=latest,cpi=cpi,gdp=gdp,monetary=monetary,health=health,components=components,iip=iip)

@@ -3,7 +3,7 @@
 Checked **10 December 2026 (Asia/Kolkata)** using official documentation and
 unauthenticated HTTP requests. “Live verified” means HTTP 200 **and the expected
 payload**, not just a reachable URL. Spot checks establish availability, not
-an audited gap-free history or an uptime guarantee. No ingestion runs yet.
+an audited gap-free history or an uptime guarantee. Subsequent sections record full ingestion and the 12 December expansion.
 
 ## Recommended sources and alternatives
 
@@ -116,3 +116,48 @@ USD/INR uses the documented DEXINUS JSON request above. Both use documented
 `count`, `offset`, `limit`, and `observations[].date`/`value`; missing `.` values
 are passed to the existing indicator-specific validation/transform policy.
 See `deployment.md` for key configuration, retry bounds and cloud verification.
+
+
+## v1.2 official API expansion — verified 12 December 2026
+
+Live metadata and complete paginated responses were inspected **before writing
+new ingestion code**. Receipts: [source contracts](verification/new_sources_verification.json)
+and [PostgreSQL runs/counts](verification/new_indicators_verification.json).
+No HTML scraping or new third-party transport is used.
+
+| Dataset | Exact verified URL (keys omitted) | Format / frequency / key | Verified contract |
+|---|---|---|---|
+| 10Y government bond yield | [FRED JSON observations](https://api.stlouisfed.org/fred/series/observations?series_id=INDIRLTLT01STM&file_type=json&observation_start=2012-01-01), [series metadata](https://api.stlouisfed.org/fred/series?series_id=INDIRLTLT01STM&file_type=json) | JSON / monthly / required `api_key` | `INDIRLTLT01STM`; OECD, Percent, NSA. `observations[].date,value`; 178 nonmissing observations Jan 2012–Oct 2026. [Official series definition](https://fred.stlouisfed.org/series/INDIRLTLT01STM). JSON only for bond ingestion. |
+| CPI base-2012 group metadata | [metadata](https://api.mospi.gov.in/api/cpi/getCpiFilterByLevelAndBaseYear?base_year=2012&level=Group) | JSON / monthly / guest | All India 99, Combined 3. Groups Food and Beverages=1, Housing=4, Fuel and Light=5, Miscellaneous=6; respective aggregate subgroups 1.99,4.99,5.99,6.99. |
+| CPI 2012 components | [Current 2025](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Current&year=2025&state_code=99&sector_code=3&group_code=1,4,5,6&subgroup_code=1.99,4.99,5.99,6.99&limit=100), [Back 2012–13](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2012&level=Group&series=Back&year=2012,2013&state_code=99&sector_code=3&group_code=1,4,5,6&subgroup_code=1.99,4.99,5.99,6.99&limit=100) | JSON / monthly / guest | `baseyear,year,month,state,sector,group,subgroup,inflation,status`. Published YoY, never growth derived from index. Current Jan 2014–Dec 2025: 142 rows per component (Apr/May 2020 nulls omitted). Back Food/Fuel/Misc: 12 each in 2012; Housing: 17 through May 2013. |
+| CPI base-2024 metadata | [metadata](https://api.mospi.gov.in/api/cpi/getCpiFilterByLevelAndBaseYear?base_year=2024&level=Group) | JSON / monthly / guest | All India=1, Combined=3. Division filters 1,4,12; fuel group filter=11. These are API filter codes, not the separate classification `code` in response rows. |
+| CPI 2024 components | [2026 divisions](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2024&level=Group&series=Current&year=2026&state_code=1&sector_code=3&division_code=1,4,12&limit=100), [fuel group](https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2024&level=Group&series=Current&year=2026&state_code=1&sector_code=3&division_code=4&group_code=11&limit=100) | JSON / monthly / guest | `base_year,series,year,month,state,sector,division,group,class,sub_class,item,code,inflation`. Select division aggregates (all lower fields null) and the published fuel group (class/sub_class/item null). Four series × 10 months Jan–Oct 2026. |
+| IIP metadata / specification | [base/frequency metadata](https://api.mospi.gov.in/api/iip/getIipBaseYear), [official OpenAPI](https://esankhyiki.mospi.gov.in/layout/swagger_user_iip.yaml) | JSON / YAML / guest | Required `frequency=Monthly`; documented base, calendar year, category codes and 1-based pagination, max limit 200. |
+| IIP 2011–12 | [monthly records since 2012](https://api.mospi.gov.in/api/iip/getIIPData?frequency=Monthly&base_year=2011-12&year=2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026&category_code=1,2,3,4,12,13,14&limit=200) | JSON / monthly / guest | `base_year,year,month,type,category,sub_category,index,growth_rate`. Use published `growth_rate` only, aggregate `sub_category=""`; General, Mining, Manufacturing, Electricity. Apr 2012–Mar 2026, 167 nonmissing growth rows per sector. |
+| IIP 2022–23 | [monthly records since 2023](https://api.mospi.gov.in/api/iip/getIIPData?frequency=Monthly&base_year=2022-23&year=2023,2024,2025,2026&category_code=1,2,3,4,12,13,14&limit=200) | JSON / monthly / guest | General, Mining & Quarrying, Manufacturing, Electricity & Gas Supply; Apr 2023–Oct 2026, 43 rows each. Extra Water Supply sector and NIC child rows are explicitly outside the selected scope, never averaged into aggregates. |
+
+CPI 2024 official labels are **Food and beverages**, **Housing, water, electricity,
+gas and other fuels**, **Electricity, gas and other fuels**, and **Personal care,
+social protection and miscellaneous goods and services**. These differ from the
+old groups; charts, catalogue names and exports retain exact labels and independent
+base/segment codes. The metadata division filter 12 returns classification code
+`13` for the last category; that response code is not substituted into filter
+parameters. No published core inflation aggregate was verified; none is fabricated.
+The 2025 base-2024 component indices have null inflation and are outside the
+published YoY ingestion window, which begins January 2026.
+
+For old-base CPI components, April/May 2020 null inflation is verified for all four
+groups, including `status=F` for Fuel/Housing as well as `F*` for Food/Misc. Only
+these exact null dates are omitted. For old-base IIP, **April 2021 `growth_rate` is
+null in all four selected sectors** despite nonnull indices; those four exact
+observations remain absent with persisted warnings. No alternative value is derived
+and no cause is inferred from the null. Every other null, unexpected gap, duplicate
+or invalid numeric value fails the entire dataset before any observation is loaded.
+
+Internal codes: bond `india_bond_10y`; components
+`cpi_component_{food|fuel|housing|misc}_inflation_yoy_base_{2012|2024}_{back|current}`
+(2024 Current only); IIP `iip_growth_yoy_{sector}_base_{2011_12|2022_23}`. New-base
+`electricity_gas` is a distinct sector identity. `vw_cpi_components` never joins
+into headline CPI, real policy rate or correlation calculations. IIP growth is
+published monthly YoY, not index levels, fiscal cumulative growth or synthetic
+cross-base growth.

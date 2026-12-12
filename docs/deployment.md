@@ -34,7 +34,7 @@ credentials into the README, issue reports, screenshots or committed files.
 
 The database must already exist and be reachable from the cloud runtimes. Populate
 it and apply all SQL before deploying the dashboard. The dashboard opens read-only
-transactions and reads only the five public analytics views. Use the manual least-privilege
+transactions and reads only the seven public analytics views. Use the manual least-privilege
 dashboard-role procedure below when configuring Cloud credentials; the GitHub ingestion
 credential needs schema and write permissions. This repo does not create database
 users or grant privileges automatically.
@@ -67,10 +67,10 @@ Runtime dependencies currently follow `pyproject.toml` without a frozen lockfile
 1. Commit and push the project, including `requirements.txt`, to `main` in the
    configured GitHub repository.
 2. Configure the GitHub secret below and manually run ingestion once; confirm all
-   four datasets succeed. This applies SQL 01 → 02 → 03 and populates the views.
+   seven datasets succeed. This applies SQL 01 → 02 → 03 and populates the views.
 3. In Streamlit Community Cloud, choose Create app and enter the exact settings
    above. Add the TOML secret and deploy.
-4. Confirm all five pages render, including source/base labels and pipeline warnings.
+4. Confirm all seven pages render, including source/base labels and pipeline warnings.
 5. Verify the README links to the active app at
    [indiaeffect.streamlit.app](https://indiaeffect.streamlit.app).
 
@@ -277,6 +277,8 @@ to the current database, USAGE on `public`, and **SELECT on exactly**:
 - `public.vw_gdp_analytics`
 - `public.vw_monetary_monthly`
 - `public.vw_pipeline_health`
+- `public.vw_cpi_components`
+- `public.vw_iip_analytics`
 
 It grants no base-table or sequence access, no write privileges, no role memberships,
 no grant options and no default privileges on future objects. The audits and grants
@@ -313,6 +315,8 @@ SELECT * FROM public.vw_cpi_analytics LIMIT 1;
 SELECT * FROM public.vw_gdp_analytics LIMIT 1;
 SELECT * FROM public.vw_monetary_monthly LIMIT 1;
 SELECT * FROM public.vw_pipeline_health LIMIT 1;
+SELECT * FROM public.vw_cpi_components LIMIT 1;
+SELECT * FROM public.vw_iip_analytics LIMIT 1;
 
 -- Each application-base-table read must report permission denied:
 SELECT * FROM public.indicators LIMIT 1;
@@ -338,7 +342,7 @@ DATABASE_URL = "postgresql+psycopg://indiaeffect_dashboard:PASSWORD@HOST:5432/DA
 ```
 
 Retain the provider's required host/port/SSL options. Restart/reboot the Cloud app so
-cached connection resources are recreated, then confirm all five pages load. Ensure
+cached connection resources are recreated, then confirm all seven pages load. Ensure
 no exported environment variable or deployed `.env` overrides this secret. Keep
 GitHub Actions' `DATABASE_URL` unchanged as the separate write-capable credential;
 `FRED_API_KEY` belongs only to ingestion. The manual role template is reviewed and
@@ -347,3 +351,32 @@ live database during tests or normal setup.
 
 PostgreSQL references: [view-owner and security-invoker permissions](https://www.postgresql.org/docs/current/sql-createview.html),
 [GRANT / PUBLIC privileges](https://www.postgresql.org/docs/current/sql-grant.html).
+
+
+## v1.2 indicator expansion deployment
+
+The scheduled/manual workflow applies SQL 01–03 idempotently and runs all seven
+datasets. `FRED_API_KEY` is now required for the bond dataset, which uses only the
+official JSON API (no CSV fallback). The workflow passes it only to the ingestion
+step and fails with a sanitized message when it is missing. Set/update it under
+repository Settings → Secrets and variables → Actions; no FRED key belongs in
+Streamlit secrets, since the app only reads PostgreSQL views.
+
+Apply the updated SQL before deploying the dashboard. `CREATE OR REPLACE VIEW`
+appends bond fields without removing existing monetary columns. Two new views,
+`vw_cpi_components` and `vw_iip_analytics`, require manual SELECT grants for an
+**existing** read-only Cloud role. Do not rerun the fresh-role creation template
+against a role that already exists. In a trusted administrator session, review
+that role's effective privileges and then execute only:
+
+```sql
+GRANT SELECT ON TABLE public.vw_cpi_components, public.vw_iip_analytics
+TO indiaeffect_dashboard;
+```
+
+Re-run the read-only access checks above for all seven views; base tables must
+still be denied. The updated fresh-role template already includes exactly these
+seven views. This milestone does not execute role creation or grants automatically.
+Keep the same Cloud entry point, branch and Python settings. Restart/redeploy the
+app to refresh its cached connection and load the Growth & Activity page. Run the
+manual pipeline and check all seven latest statuses in Pipeline Health.

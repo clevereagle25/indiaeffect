@@ -23,7 +23,7 @@ def test_document_receipt_links_resolve_after_move():
         assert not re.search(r'docs/(?!verification/)[\w]+_verification\.json',path.read_text())
 
 
-def test_role_template_grants_select_to_exactly_the_five_views():
+def test_role_template_grants_select_to_exactly_the_approved_views():
     source=(PROJECT_ROOT/'sql/04_readonly_role.sql').read_text()
     sql=re.sub(r'--[^\n]*','',source)
     grant=re.search(r'GRANT SELECT ON TABLE\s+(.*?)\s+TO indiaeffect_dashboard;',sql,re.S)

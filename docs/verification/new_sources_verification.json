@@ -1,0 +1,142 @@
+{
+  "checked_at": "2026-12-12T05:21:45.612102+00:00",
+  "method": "Live official API metadata, paginated data and authenticated FRED JSON responses verified before writing ingestion code. No HTML data scraping.",
+  "fred": {
+    "metadata_url": "https://api.stlouisfed.org/fred/series?series_id=INDIRLTLT01STM&file_type=json",
+    "observations_url": "https://api.stlouisfed.org/fred/series/observations?series_id=INDIRLTLT01STM&file_type=json&observation_start=2012-01-01",
+    "api_key": "required; omitted from receipt",
+    "metadata": {
+      "id": "INDIRLTLT01STM",
+      "realtime_start": "2026-11-16",
+      "realtime_end": "2026-11-16",
+      "title": "Interest Rates: Long-Term Government Bond Yields: 10-Year: Main (Including Benchmark) for India",
+      "observation_start": "2011-12-01",
+      "observation_end": "2026-10-01",
+      "frequency": "Monthly",
+      "frequency_short": "M",
+      "units": "Percent",
+      "units_short": "%",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "seasonal_adjustment_short": "NSA",
+      "last_updated": "2026-11-16 16:43:09-06",
+      "popularity": 51,
+      "notes": "OECD Data Filters: \nREF_AREA: IND\nMEASURE: IRLT\nUNIT_MEASURE: PA\nACTIVITY: _Z\nADJUSTMENT: _Z\nTRANSFORMATION: _Z\nFREQ: M\n\nAll OECD data should be cited as follows: OECD (year), (dataset name), (data source) DOI or https://data-explorer.oecd.org/ (https://data-explorer.oecd.org/). (accessed on (date))."
+    },
+    "observation_count": 178,
+    "first_date": "2012-01-01",
+    "last_date": "2026-10-01"
+  },
+  "cpi": {
+    "metadata_urls": [
+      "https://api.mospi.gov.in/api/cpi/getCpiFilterByLevelAndBaseYear?base_year=2012&level=Group",
+      "https://api.mospi.gov.in/api/cpi/getCpiFilterByLevelAndBaseYear?base_year=2024&level=Group"
+    ],
+    "data_url": "https://api.mospi.gov.in/api/cpi/getCPIData",
+    "spec_url": "https://esankhyiki.mospi.gov.in/layout/swagger_user_cpi.yaml",
+    "base_2012_filter_codes": {
+      "state_code": 99,
+      "sector_code": 3,
+      "group_code": "1,4,5,6",
+      "subgroup_code": "1.99,4.99,5.99,6.99"
+    },
+    "base_2024_filter_codes": {
+      "state_code": 1,
+      "sector_code": 3,
+      "division_code": "1,4,12",
+      "fuel_group_code": 11
+    },
+    "caveats": [
+      "Base 2024 metadata division filter 12 returns response code 13 and official Personal care, social protection and miscellaneous goods and services label; response code is not used as filter code.",
+      "Current fuel is Electricity, gas and other fuels, not a renamed Fuel and Light history.",
+      "Core CPI not verified in metadata and not constructed.",
+      "Only aggregate rows at verified levels are selected; child items not averaged.",
+      "Apr/May 2020 nulls for Housing and Fuel include status F, not only F*.",
+      "Base 2012 Back Food/Fuel/Misc end December 2012; Housing ends May 2013; Current starts January 2014."
+    ]
+  },
+  "iip": {
+    "metadata_url": "https://api.mospi.gov.in/api/iip/getIipBaseYear",
+    "metadata": {
+      "data": {
+        "base_year": [
+          {
+            "base_year": "2022-23"
+          },
+          {
+            "base_year": "2011-12"
+          },
+          {
+            "base_year": "2004-05"
+          },
+          {
+            "base_year": "1993-94"
+          }
+        ],
+        "frequency": [
+          {
+            "frequency": "Annually",
+            "viz": "line,hbar,vbar,map"
+          },
+          {
+            "frequency": "Monthly",
+            "viz": "line,hbar,vbar,map"
+          }
+        ]
+      },
+      "msg": "Data fetched successfully",
+      "statusCode": true
+    },
+    "spec_url": "https://esankhyiki.mospi.gov.in/layout/swagger_user_iip.yaml",
+    "data_url": "https://api.mospi.gov.in/api/iip/getIIPData",
+    "frequency": "Monthly",
+    "category_code_filter": "1,2,3,4,12,13,14",
+    "aggregate_filter": "sub_category is empty string; type General or Sectoral",
+    "fields": [
+      "base_year",
+      "year",
+      "month",
+      "type",
+      "category",
+      "sub_category",
+      "index",
+      "growth_rate"
+    ],
+    "coverage": {
+      "2011-12": {
+        "first": "2012-04-01",
+        "last": "2026-03-01",
+        "rows_per_sector": 168,
+        "categories": [
+          "General",
+          "Mining",
+          "Manufacturing",
+          "Electricity"
+        ],
+        "nonmissing_growth_rows_per_sector": 167
+      },
+      "2022-23": {
+        "first": "2023-04-01",
+        "last": "2026-10-01",
+        "rows_per_sector": 43,
+        "categories": [
+          "General",
+          "Mining & Quarrying",
+          "Manufacturing",
+          "Electricity & Gas Supply"
+        ]
+      }
+    },
+    "known_missing_growth": {
+      "base_year": "2011-12",
+      "date": "2021-04-01",
+      "categories": [
+        "General",
+        "Mining",
+        "Manufacturing",
+        "Electricity"
+      ],
+      "value": null,
+      "policy": "omit these exact published nulls with warnings; no derived replacement; all other null growth fails validation"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 """Hard validation gates plus persisted gap/freshness warnings."""
+from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -6,8 +7,10 @@ from indiaeffect.models import DataError, Series
 
 # Broad engineering sanity bounds, not statistical outlier estimates.
 BOUNDS = {"cpi": (Decimal("-20"), Decimal("50")), "gdp": (Decimal("-50"), Decimal("60")),
-          "repo": (Decimal("0"), Decimal("30")), "fx": (Decimal("1"), Decimal("200"))}
-MAX_AGE_DAYS = {"cpi": 75, "gdp": 200, "repo": 75, "fx": 14}
+          "repo": (Decimal("0"), Decimal("30")), "fx": (Decimal("1"), Decimal("200")),
+          "bond": (Decimal("0"), Decimal("30")), "cpi_components": (Decimal("-50"), Decimal("100")),
+          "iip": (Decimal("-100"), Decimal("500"))}
+MAX_AGE_DAYS = {"cpi": 75, "gdp": 200, "repo": 75, "fx": 14, "bond": 100, "cpi_components": 75, "iip": 100}
 
 
 def validate(dataset: str, series: list[Series], as_of: date) -> tuple[str, ...]:
@@ -47,7 +50,7 @@ def validate(dataset: str, series: list[Series], as_of: date) -> tuple[str, ...]
         known_missing = set(item.known_missing_periods)
         omitted = sorted(p for p in known_missing if periods[0] <= p <= periods[-1] and p not in seen)
         if omitted:
-            warnings.append(f"{item.code}: source-labelled unavailable inflation omitted at " + ", ".join(map(str, omitted)))
+            warnings.append(f"{item.code}: source-labelled unavailable {'IIP growth' if dataset == 'iip' else 'inflation'} omitted at " + ", ".join(map(str, omitted)))
         if periods[0] != item.expected_start:
             raise DataError(f"{item.code}: missing expected beginning of coverage {item.expected_start}")
         if item.expected_end and periods[-1] != item.expected_end:
@@ -68,4 +71,4 @@ def validate(dataset: str, series: list[Series], as_of: date) -> tuple[str, ...]
             warnings.append(f"{item.code}: {gap_count} daily gaps exceed 7 calendar days; holidays are not imputed")
         if not item.expected_end and as_of - periods[-1] > timedelta(days=MAX_AGE_DAYS[dataset]):
             warnings.append(f"{item.code}: stale, latest {periods[-1]}, age {(as_of-periods[-1]).days} days exceeds {MAX_AGE_DAYS[dataset]}")
-    return tuple(warnings)
+    return tuple(dict.fromkeys(warnings))
